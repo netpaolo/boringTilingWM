@@ -21,9 +21,11 @@ da sole, senza sovrapporsi.
 
 ## Installazione
 
-Servono GNOME Shell 51 e gettext (per `msgfmt`). Dalla cartella del progetto:
+Serve GNOME Shell 51. Scarica il file `.zip` dall'[ultima
+release](https://github.com/netpaolo/boringTilingWM/releases/latest) e, dalla cartella in
+cui l'hai salvato, esegui:
 
-    make install
+    gnome-extensions install --force boringTilingWM@netpaolo.github.io.shell-extension.zip
 
 Poi esci dalla sessione, rientra ed esegui:
 
@@ -36,7 +38,7 @@ Non tenerla attiva insieme a Forge o ad altre estensioni di tiling.
 Per rimuoverla, disattivala prima, così lo snap di GNOME torna com'era:
 
     gnome-extensions disable boringTilingWM@netpaolo.github.io
-    make uninstall
+    gnome-extensions uninstall boringTilingWM@netpaolo.github.io
 
 ## Come funziona
 
@@ -134,6 +136,10 @@ creandolo se serve. Se quella spostata è la finestra attiva, la vista la segue.
 - Con un numero fisso di desktop, se sono tutti pieni la finestra resta dov'è.
 
 ## Sviluppo
+
+Per installarla dai sorgenti serve anche gettext (per `msgfmt`): esegui `make install`
+nella cartella del progetto, poi esci dalla sessione e rientra. `make uninstall` la
+rimuove.
 
 `make test` esegue i test dell'albero con `gjs`, senza avviare GNOME Shell.
 

@@ -21,9 +21,11 @@ themselves, without overlapping.
 
 ## Installation
 
-You need GNOME Shell 51 and gettext (for `msgfmt`). From the project folder:
+You need GNOME Shell 51. Download the `.zip` file from the
+[latest release](https://github.com/netpaolo/boringTilingWM/releases/latest) and, from the
+folder where you saved it, run:
 
-    make install
+    gnome-extensions install --force boringTilingWM@netpaolo.github.io.shell-extension.zip
 
 Then log out, log back in and run:
 
@@ -36,7 +38,7 @@ Do not run it alongside Forge or other tiling extensions.
 To remove it, disable it first, so that GNOME's window snapping is restored:
 
     gnome-extensions disable boringTilingWM@netpaolo.github.io
-    make uninstall
+    gnome-extensions uninstall boringTilingWM@netpaolo.github.io
 
 ## How it works
 
@@ -132,6 +134,9 @@ needed. If the moved window is the focused one, the view follows it.
 - With a fixed number of workspaces, if they are all full the window stays where it is.
 
 ## Development
+
+To install from source you also need gettext (for `msgfmt`): run `make install` in the
+project folder, then log out and back in. `make uninstall` removes the extension.
 
 `make test` runs the tree tests with `gjs`, without starting GNOME Shell.
 
