@@ -1,0 +1,14 @@
+.boring-tiling-focus {
+    /* spessore e raggio arrivano da wm.js */
+    border: 6px solid -st-accent-color;
+}
+
+.boring-tiling-menu .header .title {
+    font-size: 1em;
+}
+
+.boring-tiling-preview {
+    background-color: st-transparentize(-st-accent-color, 0.65);
+    border: 2px solid -st-accent-color;
+    border-radius: 12px;
+}

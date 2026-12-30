@@ -1,0 +1,36 @@
+<?xml version="1.0" encoding="UTF-8"?>
+<schemalist>
+  <schema id="org.gnome.shell.extensions.boring-tiling-wm" path="/org/gnome/shell/extensions/boring-tiling-wm/">
+    <key name="enabled" type="b"><default>true</default></key>
+    <key name="gap" type="i"><range min="0" max="64"/><default>8</default></key>
+    <key name="center-single" type="b"><default>false</default></key>
+    <!-- oltre 5 finestre, le nuove vanno in un altro workspace -->
+    <key name="overflow" type="b"><default>false</default></key>
+    <!-- evidenzia la finestra attiva col colore principale di GNOME -->
+    <key name="border" type="b"><default>true</default></key>
+    <key name="floating-apps" type="as">
+      <default>[]</default>
+      <summary>Apps kept out of the grid</summary>
+    </key>
+    <key name="floating-border" type="b"><default>true</default></key>
+    <key name="border-width" type="i"><range min="0" max="16"/><default>6</default></key>
+    <!-- uso interno: lo snap di GNOME è stato spento da noi -->
+    <key name="snap-disabled" type="b"><default>false</default></key>
+    <key name="focus-left" type="as"><default><![CDATA[['<Control><Super>Left']]]></default></key>
+    <key name="focus-right" type="as"><default><![CDATA[['<Control><Super>Right']]]></default></key>
+    <key name="focus-up" type="as"><default><![CDATA[['<Control><Super>Up']]]></default></key>
+    <key name="focus-down" type="as"><default><![CDATA[['<Control><Super>Down']]]></default></key>
+    <key name="move-left" type="as"><default><![CDATA[['<Control><Shift><Super>Left']]]></default></key>
+    <key name="move-right" type="as"><default><![CDATA[['<Control><Shift><Super>Right']]]></default></key>
+    <key name="move-up" type="as"><default><![CDATA[['<Control><Shift><Super>Up']]]></default></key>
+    <key name="move-down" type="as"><default><![CDATA[['<Control><Shift><Super>Down']]]></default></key>
+    <key name="stack" type="as"><default><![CDATA[['<Super>b']]]></default></key>
+    <key name="rotate" type="as"><default><![CDATA[['<Super>e']]]></default></key>
+    <key name="wider" type="as"><default><![CDATA[['<Super>plus', '<Super>equal']]]></default></key>
+    <key name="narrower" type="as"><default><![CDATA[['<Super>minus']]]></default></key>
+    <key name="taller" type="as"><default><![CDATA[['<Shift><Super>plus', '<Shift><Super>equal']]]></default></key>
+    <key name="shorter" type="as"><default><![CDATA[['<Shift><Super>minus']]]></default></key>
+    <key name="toggle-float" type="as"><default><![CDATA[['<Super>t']]]></default></key>
+    <key name="toggle-tiling" type="as"><default><![CDATA[['<Super>y']]]></default></key>
+  </schema>
+</schemalist>

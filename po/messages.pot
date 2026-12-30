@@ -1,0 +1,148 @@
+# SOME DESCRIPTIVE TITLE.
+# Copyright (C) YEAR THE PACKAGE'S COPYRIGHT HOLDER
+# This file is distributed under the same license as the boringTilingWM package.
+# FIRST AUTHOR <EMAIL@ADDRESS>, YEAR.
+#
+#, fuzzy
+msgid ""
+msgstr ""
+"Project-Id-Version: boringTilingWM\n"
+"Report-Msgid-Bugs-To: \n"
+"POT-Creation-Date: 2026-12-29 18:15+0100\n"
+"PO-Revision-Date: YEAR-MO-DA HO:MI+ZONE\n"
+"Last-Translator: FULL NAME <EMAIL@ADDRESS>\n"
+"Language-Team: LANGUAGE <LL@li.org>\n"
+"Language: \n"
+"MIME-Version: 1.0\n"
+"Content-Type: text/plain; charset=UTF-8\n"
+"Content-Transfer-Encoding: 8bit\n"
+
+msgid "Tiling"
+msgstr ""
+
+msgid "Tiling enabled"
+msgstr ""
+
+msgid "Preferences"
+msgstr ""
+
+msgid "About…"
+msgstr ""
+
+#, javascript-format
+msgid "Version %s"
+msgstr ""
+
+msgid "Close"
+msgstr ""
+
+msgid "Focus left"
+msgstr ""
+
+msgid "Focus right"
+msgstr ""
+
+msgid "Focus up"
+msgstr ""
+
+msgid "Focus down"
+msgstr ""
+
+msgid "Move left"
+msgstr ""
+
+msgid "Move right"
+msgstr ""
+
+msgid "Move up"
+msgstr ""
+
+msgid "Move down"
+msgstr ""
+
+msgid "Stack with neighbor, or unstack"
+msgstr ""
+
+msgid "Toggle rows and columns"
+msgstr ""
+
+msgid "Wider"
+msgstr ""
+
+msgid "Narrower"
+msgstr ""
+
+msgid "Taller"
+msgstr ""
+
+msgid "Shorter"
+msgstr ""
+
+msgid "Float or tile app"
+msgstr ""
+
+msgid "Turn tiling on or off"
+msgstr ""
+
+msgid "About"
+msgstr ""
+
+msgid "General"
+msgstr ""
+
+msgid "Gap between windows"
+msgstr ""
+
+msgid "Center a single window"
+msgstr ""
+
+msgid "A lone window stays centered at its own size"
+msgstr ""
+
+msgid "At most 5 windows per workspace"
+msgstr ""
+
+msgid "Extra windows move to a later workspace"
+msgstr ""
+
+msgid "Highlight the focused window"
+msgstr ""
+
+msgid "Border in the GNOME accent color"
+msgstr ""
+
+msgid "Border on floating windows"
+msgstr ""
+
+msgid "Border width"
+msgstr ""
+
+msgid "0 hides it"
+msgstr ""
+
+msgid "Shortcuts"
+msgstr ""
+
+msgid ""
+"Click to change them. If one does not respond, GNOME is already using it."
+msgstr ""
+
+msgid "Floating apps"
+msgstr ""
+
+msgid "They stay out of the grid. Remove one to tile it again."
+msgstr ""
+
+msgid "Tile again"
+msgstr ""
+
+msgid "None"
+msgstr ""
+
+msgid ""
+"Press the new shortcut.\n"
+"Backspace removes it, Esc cancels."
+msgstr ""
+
+msgid "Cancel"
+msgstr ""

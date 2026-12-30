@@ -1,0 +1,159 @@
+<img src="icon.png" width="128" alt="">
+
+# Boring Tiling WM
+
+[English](README.md) | Italiano
+
+*An essential Vibe Cooked Tiling WM for GNOME*, di Paolo Raccuglia.
+
+Tiling essenziale in stile i3 per GNOME Shell 51: apri le finestre e si dispongono
+da sole, senza sovrapporsi.
+
+![Quattro finestre affiancate; quella attiva ha il bordo blu](screenshots/griglia.png)
+
+- [Installazione](#installazione)
+- [Come funziona](#come-funziona)
+- [Scorciatoie](#scorciatoie)
+- [Mouse](#mouse)
+- [Finestre flottanti](#finestre-flottanti)
+- [Preferenze](#preferenze)
+- [Sviluppo](#sviluppo)
+
+## Installazione
+
+Servono GNOME Shell 51 e gettext (per `msgfmt`). Dalla cartella del progetto:
+
+    make install
+
+Poi esci dalla sessione, rientra ed esegui:
+
+    gnome-extensions enable boringTilingWM@netpaolo.github.io
+
+I testi seguono la lingua del sistema: italiano, o inglese per tutte le altre.
+
+Non tenerla attiva insieme a Forge o ad altre estensioni di tiling.
+
+Per rimuoverla, disattivala prima, così lo snap di GNOME torna com'era:
+
+    gnome-extensions disable boringTilingWM@netpaolo.github.io
+    make uninstall
+
+## Come funziona
+
+Ogni nuova finestra va dove c'è più spazio: divide la più grande sul lato più lungo, o
+quella attiva a parità di dimensioni.
+
+Nessuna finestra scende sotto la misura minima della sua app. Se la più grande non si
+può dividere, la nuova va dove c'è posto. Se lo schermo è pieno resta libera, sopra la
+griglia, e si affianca da sola appena si libera spazio.
+
+Con il tiling attivo lo snap di GNOME (trascinamento ai bordi dello schermo e
+`Super+Sinistra/Destra`) è spento. Disattivando il tiling o l'estensione torna com'era,
+e anche le finestre tornano alla posizione che avevano da libere.
+
+## Scorciatoie
+
+| Tasti | Azione |
+|---|---|
+| `Ctrl+Super+Frecce` | sposta il focus, anche tra monitor e sulle flottanti |
+| `Ctrl+Shift+Super+Frecce` | sposta la finestra, anche tra monitor |
+| `Super+B` | impila la finestra con la vicina; ripremuto, la separa |
+| `Super+E` | alterna righe e colonne |
+| `Super+=` / `Super+-` | più larga / più stretta |
+| `Shift+Super+=` / `Shift+Super+-` | più alta / più bassa |
+| `Super+T` | app flottante o affiancata |
+| `Super+Y` | attiva o disattiva il tiling |
+
+Si cambiano tutte dalle [preferenze](#preferenze).
+
+Per esempio, `Super+B` su Orologi, la terza di tre colonne, la impila sotto File:
+
+| Prima | Dopo `Super+B` |
+|---|---|
+| ![Tre finestre in tre colonne](screenshots/impila-prima.png) | ![Orologi sotto File, nella stessa colonna](screenshots/impila-dopo.png) |
+
+## Mouse
+
+Trascina una finestra su un'altra: l'area evidenziata mostra dove finirà.
+Trascina un bordo per ridimensionare: le vicine si adattano.
+
+| Vicino a un lato: si affianca lì | Al centro: le due si scambiano |
+|---|---|
+| ![È evidenziata la metà sinistra della finestra di destinazione](screenshots/trascina-lato.png) | ![È evidenziata tutta la finestra di destinazione](screenshots/trascina-centro.png) |
+
+## Finestre flottanti
+
+`Super+T` toglie l'app dalla griglia e la tiene sempre sopra.
+
+![Orologi flottante sopra due finestre affiancate](screenshots/flottante.png)
+
+Vale per tutta l'app: tutte le sue finestre, anche quelle aperte in seguito o dopo un
+riavvio, restano fuori dalla griglia finché non ripremi `Super+T` su una di esse, o togli
+l'app dall'elenco nelle [preferenze](#preferenze).
+Su dialoghi e finestre a dimensione fissa vale solo per quella finestra.
+
+Dialoghi, finestre a dimensione fissa e finestre "sempre in primo piano" restano
+libere da sole.
+
+## Preferenze
+
+Il pulsante "Tiling" nelle impostazioni rapide accende e spegne il tiling; la freccia
+accanto apre il menu con le preferenze.
+
+<img src="screenshots/menu.png" width="400" alt="Menu Tiling nelle impostazioni rapide: Tiling attivo, Preferenze, About">
+
+<img src="screenshots/preferenze.png" width="560" alt="Finestra delle preferenze, sezione Generale">
+
+Più in basso, nella stessa finestra, ci sono le scorciatoie.
+
+### Bordo
+
+La finestra attiva è evidenziata da un bordo del colore principale di GNOME, che si può
+disattivare. Si può togliere anche solo alle flottanti. Lo spessore è regolabile: 0 lo
+nasconde.
+
+### Centra la finestra singola
+
+Una finestra sola nel desktop resta al centro con la sua dimensione, e si può spostare
+e ridimensionare liberamente.
+
+![Una sola finestra al centro dello schermo](screenshots/singola.png)
+
+### Massimo 5 finestre per desktop
+
+Dalla sesta in poi le finestre passano al primo desktop successivo che ha posto,
+creandolo se serve. Se quella spostata è la finestra attiva, la vista la segue.
+
+- Il conto è separato per ogni monitor ed esclude finestre flottanti, dialoghi e
+  finestre minimizzate.
+- Non vale sui monitor secondari se GNOME usa i desktop solo sul primario.
+- Con un numero fisso di desktop, se sono tutti pieni la finestra resta dov'è.
+
+## Sviluppo
+
+`make test` esegue i test dell'albero con `gjs`, senza avviare GNOME Shell.
+
+| File | Contenuto |
+|---|---|
+| `tree.js` | albero e geometria, senza dipendenze da GNOME |
+| `wm.js` | collega l'albero alle finestre |
+| `snap.js` | spegne e ripristina lo snap di GNOME |
+| `extension.js` | scorciatoie e pulsante nelle impostazioni rapide |
+| `prefs.js` | preferenze |
+| `about.js` | testi della finestra About |
+| `stylesheet.css` | stile del bordo e dell'anteprima di trascinamento |
+| `po/` | traduzioni |
+| `schemas/` | impostazioni e valori predefiniti |
+| `metadata.json` | dati dell'estensione; il numero di versione è in `version-name` |
+
+### Traduzioni
+
+I testi nel codice sono in inglese; le traduzioni stanno in `po/`. Dopo aver cambiato
+un testo, `make po` aggiorna i file `.po` da completare. Per una nuova lingua copia
+`po/messages.pot` in `po/<lingua>.po`, imposta `Language` nell'intestazione e traduci:
+`make install` compila e installa tutto.
+
+## Licenza
+
+Copyright (C) 2026 Paolo Raccuglia. Distribuita con licenza GNU GPL 3.0 o
+successiva (GPL-3.0-or-later): vedi [`LICENSE`](LICENSE).

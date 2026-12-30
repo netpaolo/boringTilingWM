@@ -1,0 +1,10 @@
+{
+  "uuid": "boringTilingWM@netpaolo.github.io",
+  "name": "boringTilingWM",
+  "description": "Essential i3-style tiling",
+  "version-name": "0.1",
+  "shell-version": ["51"],
+  "session-modes": ["user", "unlock-dialog"],
+  "gettext-domain": "boringTilingWM@netpaolo.github.io",
+  "settings-schema": "org.gnome.shell.extensions.boring-tiling-wm"
+}

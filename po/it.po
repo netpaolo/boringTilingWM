@@ -1,0 +1,144 @@
+msgid ""
+msgstr ""
+"Project-Id-Version: boringTilingWM\n"
+"Report-Msgid-Bugs-To: \n"
+"POT-Creation-Date: 2026-12-29 18:15+0100\n"
+"PO-Revision-Date: 2026-12-29 12:00+0100\n"
+"Last-Translator: Paolo Raccuglia\n"
+"Language-Team: Italian\n"
+"Language: it\n"
+"MIME-Version: 1.0\n"
+"Content-Type: text/plain; charset=UTF-8\n"
+"Content-Transfer-Encoding: 8bit\n"
+
+msgid "Tiling"
+msgstr "Tiling"
+
+msgid "Tiling enabled"
+msgstr "Tiling attivo"
+
+msgid "Preferences"
+msgstr "Preferenze"
+
+msgid "About…"
+msgstr "About…"
+
+#, javascript-format
+msgid "Version %s"
+msgstr "Versione %s"
+
+msgid "Close"
+msgstr "Chiudi"
+
+msgid "Focus left"
+msgstr "Focus a sinistra"
+
+msgid "Focus right"
+msgstr "Focus a destra"
+
+msgid "Focus up"
+msgstr "Focus in alto"
+
+msgid "Focus down"
+msgstr "Focus in basso"
+
+msgid "Move left"
+msgstr "Sposta a sinistra"
+
+msgid "Move right"
+msgstr "Sposta a destra"
+
+msgid "Move up"
+msgstr "Sposta in alto"
+
+msgid "Move down"
+msgstr "Sposta in basso"
+
+msgid "Stack with neighbor, or unstack"
+msgstr "Impila con la vicina, o separa"
+
+msgid "Toggle rows and columns"
+msgstr "Alterna righe e colonne"
+
+msgid "Wider"
+msgstr "Più larga"
+
+msgid "Narrower"
+msgstr "Più stretta"
+
+msgid "Taller"
+msgstr "Più alta"
+
+msgid "Shorter"
+msgstr "Più bassa"
+
+msgid "Float or tile app"
+msgstr "App flottante o affiancata"
+
+msgid "Turn tiling on or off"
+msgstr "Attiva o disattiva il tiling"
+
+msgid "About"
+msgstr "Informazioni"
+
+msgid "General"
+msgstr "Generale"
+
+msgid "Gap between windows"
+msgstr "Spazio tra le finestre"
+
+msgid "Center a single window"
+msgstr "Centra la finestra singola"
+
+msgid "A lone window stays centered at its own size"
+msgstr "Se è sola resta al centro, con la sua dimensione"
+
+msgid "At most 5 windows per workspace"
+msgstr "Massimo 5 finestre per desktop"
+
+msgid "Extra windows move to a later workspace"
+msgstr "Quelle in più passano a un desktop successivo"
+
+msgid "Highlight the focused window"
+msgstr "Evidenzia la finestra attiva"
+
+msgid "Border in the GNOME accent color"
+msgstr "Bordo del colore principale di GNOME"
+
+msgid "Border on floating windows"
+msgstr "Bordo sulle finestre flottanti"
+
+msgid "Border width"
+msgstr "Spessore del bordo"
+
+msgid "0 hides it"
+msgstr "0 per nasconderlo"
+
+msgid "Shortcuts"
+msgstr "Scorciatoie"
+
+msgid ""
+"Click to change them. If one does not respond, GNOME is already using it."
+msgstr "Clic per cambiarle. Se una non risponde, è già usata da GNOME."
+
+msgid "Floating apps"
+msgstr "App flottanti"
+
+msgid "They stay out of the grid. Remove one to tile it again."
+msgstr "Restano fuori dalla griglia. Toglile da qui per riaffiancarle."
+
+msgid "Tile again"
+msgstr "Riaffianca"
+
+msgid "None"
+msgstr "Nessuna"
+
+msgid ""
+"Press the new shortcut.\n"
+"Backspace removes it, Esc cancels."
+msgstr ""
+"Premi la nuova combinazione.\n"
+"Backspace la rimuove, Esc annulla."
+
+msgid "Cancel"
+msgstr "Annulla"
