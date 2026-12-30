@@ -3,6 +3,12 @@
     border: 6px solid -st-accent-color;
 }
 
+.boring-tiling-refused {
+    background-color: rgba(224, 27, 36, 0.2);
+    border: 4px solid #e01b24;
+    border-radius: 12px;
+}
+
 .boring-tiling-menu .header .title {
     font-size: 1em;
 }

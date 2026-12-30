@@ -64,7 +64,11 @@ also return to the position they had before being tiled.
 | `Super+T` | float or tile the app |
 | `Super+Y` | turn tiling on or off |
 
-You can change them all in the [preferences](#preferences).
+You can change them all in the [preferences](#preferences), which reject a combination
+already used by another action and can restore the defaults.
+
+If a command is not possible, for example because the windows would not fit, the window
+flashes red.
 
 For example, `Super+B` on Clocks, the third of three columns, stacks it below Files:
 
@@ -117,9 +121,9 @@ resized freely.
 
 ![A single window in the center of the screen](screenshots/en/singola.png)
 
-### At most 5 windows per workspace
+### Limit windows per workspace
 
-From the sixth on, windows move to the first later workspace with room, creating one if
+You choose the maximum, 5 by default. Windows beyond it move to the first later workspace with room, creating one if
 needed. If the moved window is the focused one, the view follows it.
 
 - The count is separate for each monitor and excludes floating windows, dialogs and
@@ -139,7 +143,7 @@ needed. If the moved window is the focused one, the view follows it.
 | `extension.js` | shortcuts and quick settings button |
 | `prefs.js` | preferences |
 | `about.js` | text of the About window |
-| `stylesheet.css` | style of the border and the drag preview |
+| `stylesheet.css` | style of the border, the drag preview and the red flash |
 | `po/` | translations |
 | `schemas/` | settings and default values |
 | `metadata.json` | extension data; the version number is in `version-name` |

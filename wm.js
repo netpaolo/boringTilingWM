@@ -11,8 +11,8 @@ import {Tree, dropSide, swap} from './tree.js';
 
 const RESIZE_STEP = 60;
 const MAX_GROW = 2; // poi si accetta che l'app resti più piccola del suo posto
-const MAX_TILED = 5; // con 'overflow': finestre per workspace e monitor
 const SETTLE_MS = 500; // tempo dato alle app per ridimensionarsi
+const FLASH_MS = 300; // durata del lampo quando un comando è rifiutato
 const WINDOW_RADIUS = 12; // angoli delle finestre GNOME
 const DIRECTIONS = {
     left: {vertical: false, forward: false, screen: Meta.DisplayDirection.LEFT},
@@ -49,6 +49,10 @@ export class WindowManager {
         global.window_group.add_child(this._border);
         this._preview = new St.Widget({style_class: 'boring-tiling-preview', visible: false});
         Main.uiGroup.add_child(this._preview);
+        this._flash = new St.Widget({style_class: 'boring-tiling-refused', visible: false});
+        global.window_group.add_child(this._flash);
+        this._flashId = 0;
+        this._refused = null; // finestra da far lampeggiare al prossimo _sync()
         this._focused = null; // finestra evidenziata
         this._focusedIds = [];
 
@@ -65,6 +69,7 @@ export class WindowManager {
             [settings, 'changed::gap', sync],
             [settings, 'changed::center-single', sync],
             [settings, 'changed::overflow', sync],
+            [settings, 'changed::max-windows', sync],
             [settings, 'changed::floating-apps', sync],
             [settings, 'changed::border', () => this._updateBorder()],
             [settings, 'changed::floating-border', () => this._updateBorder()],
@@ -88,9 +93,11 @@ export class WindowManager {
         if (this._settleId)
             GLib.source_remove(this._settleId);
         this._settleId = 0;
+        this._hideFlash();
         this._releaseGrab();
         this._watchFocused(null);
         this._border.destroy();
+        this._flash.destroy();
         this._preview.destroy();
     }
 
@@ -132,19 +139,27 @@ export class WindowManager {
         const {vertical, forward, screen: side} = DIRECTIONS[direction];
         this._withFocused((leaf, tree, win) => {
             if (tree.move(leaf, vertical, forward))
-                return;
+                return true;
             const monitor = global.display.get_monitor_neighbor_index(win.get_monitor(), side);
-            if (monitor >= 0)
-                win.move_to_monitor(monitor);
+            if (monitor < 0)
+                return false;
+            win.move_to_monitor(monitor);
+            return true;
         });
     }
 
     stack() {
-        this._withFocused((leaf, tree) => tree.stack(leaf));
+        this._withFocused((leaf, tree) => {
+            tree.stack(leaf);
+            return tree.leaves().length > 1;
+        });
     }
 
     rotate() {
-        this._withFocused((leaf, tree) => tree.rotate(leaf));
+        this._withFocused((leaf, tree) => {
+            tree.rotate(leaf);
+            return tree.leaves().length > 1;
+        });
     }
 
     resize(vertical, sign) {
@@ -178,17 +193,31 @@ export class WindowManager {
         return this._settings.get_boolean('enabled');
     }
 
+    /** Esegue un comando sulla finestra attiva; `fn` restituisce false se non ha effetto. */
     _withFocused(fn) {
         const win = global.display.focus_window;
         const entry = this._entries.get(win);
-        if (!entry?.leaf || !this._enabled || this._grab)
+        if (!entry || !this._enabled || this._grab)
             return;
+        if (!entry.leaf) {
+            this._refuse(win); // libera: non ha un posto nella griglia
+            return;
+        }
         const {tree} = entry.screen;
         const fitted = tree.fits();
         const undo = tree.snapshot();
-        fn(entry.leaf, tree, win);
-        if (fitted && !tree.fits())
+        const done = fn(entry.leaf, tree, win);
+        const cramped = fitted && !tree.fits();
+        if (cramped)
             undo(); // non ci starebbero: meglio non fare nulla
+        if (!done || cramped)
+            this._refuse(win);
+        this._queueSync();
+    }
+
+    /** Segnala che il comando non è possibile, quando la finestra è al suo posto. */
+    _refuse(win) {
+        this._refused = win;
         this._queueSync();
     }
 
@@ -245,6 +274,8 @@ export class WindowManager {
         }
         if (this._focused === win)
             this._watchFocused(null);
+        if (this._refused === win)
+            this._refused = null;
         this._queueSync();
     }
 
@@ -443,11 +474,12 @@ export class WindowManager {
 
         this._placeAll();
         this._updateBorder();
+        this._showFlash();
         this._queueSettle();
     }
 
     /**
-     * Oltre MAX_TILED finestre, sposta le ultime arrivate nel primo workspace
+     * Oltre 'max-windows' finestre, sposta le ultime arrivate nel primo workspace
      * successivo che ha posto. Contano anche quelle libere per mancanza di spazio.
      */
     _overflow() {
@@ -472,17 +504,18 @@ export class WindowManager {
             group(workspace, monitor).push({win, order: settled ? entry.order : Number.MAX_VALUE});
         }
 
+        const max = this._settings.get_int('max-windows');
         const manager = global.workspace_manager;
         const time = global.display.get_current_time_roundtrip();
         const focused = global.display.focus_window;
         for (const [workspace, monitors] of [...groups]) {
             for (const [monitor, wins] of [...monitors]) {
                 wins.sort((a, b) => a.order - b.order);
-                for (const item of wins.splice(MAX_TILED)) {
+                for (const item of wins.splice(max)) {
                     let next = null;
                     for (let i = workspace.index() + 1; i < manager.n_workspaces && !next; i++) {
                         const other = manager.get_workspace_by_index(i);
-                        if (group(other, monitor).length < MAX_TILED)
+                        if (group(other, monitor).length < max)
                             next = other;
                     }
                     if (!next && Meta.prefs_get_dynamic_workspaces())
@@ -678,6 +711,35 @@ export class WindowManager {
             global.window_group.set_child_above_sibling(this._border, actor);
     }
 
+    /**
+     * Lampo rosso sulla finestra il cui comando è stato rifiutato. Non è un'animazione,
+     * così si vede anche con le animazioni di GNOME disattivate.
+     */
+    _showFlash() {
+        const win = this._refused;
+        this._refused = null;
+        if (!win || !this._enabled || !isVisible(win))
+            return;
+        this._hideFlash();
+        const r = win.get_frame_rect();
+        this._flash.set_position(r.x, r.y);
+        this._flash.set_size(r.width, r.height);
+        global.window_group.set_child_above_sibling(this._flash, null);
+        this._flash.show();
+        this._flashId = GLib.timeout_add(GLib.PRIORITY_DEFAULT, FLASH_MS, () => {
+            this._flashId = 0;
+            this._flash.hide();
+            return GLib.SOURCE_REMOVE;
+        });
+    }
+
+    _hideFlash() {
+        if (this._flashId)
+            GLib.source_remove(this._flashId);
+        this._flashId = 0;
+        this._flash.hide();
+    }
+
     // --- mouse ---
 
     _grabBegin(win, op) {
@@ -802,6 +864,7 @@ export class WindowManager {
         }
         if (fitted && !trees.every(tree => tree.fits())) {
             undo.forEach(fn => fn()); // non ci starebbero: torna al suo posto
+            this._refuse(entry.leaf.win);
             return;
         }
         if (!side)

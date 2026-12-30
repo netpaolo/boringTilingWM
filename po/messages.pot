@@ -8,7 +8,7 @@ msgid ""
 msgstr ""
 "Project-Id-Version: boringTilingWM\n"
 "Report-Msgid-Bugs-To: \n"
-"POT-Creation-Date: 2026-12-29 18:15+0100\n"
+"POT-Creation-Date: 2026-12-30 15:29+0100\n"
 "PO-Revision-Date: YEAR-MO-DA HO:MI+ZONE\n"
 "Last-Translator: FULL NAME <EMAIL@ADDRESS>\n"
 "Language-Team: LANGUAGE <LL@li.org>\n"
@@ -99,10 +99,13 @@ msgstr ""
 msgid "A lone window stays centered at its own size"
 msgstr ""
 
-msgid "At most 5 windows per workspace"
+msgid "Limit windows per workspace"
 msgstr ""
 
 msgid "Extra windows move to a later workspace"
+msgstr ""
+
+msgid "Maximum windows"
 msgstr ""
 
 msgid "Highlight the focused window"
@@ -118,6 +121,9 @@ msgid "Border width"
 msgstr ""
 
 msgid "0 hides it"
+msgstr ""
+
+msgid "Restore default shortcuts"
 msgstr ""
 
 msgid "Shortcuts"
@@ -136,6 +142,18 @@ msgstr ""
 msgid "Tile again"
 msgstr ""
 
+msgid "Restore default shortcuts?"
+msgstr ""
+
+msgid "All the shortcuts you changed will be lost."
+msgstr ""
+
+msgid "Cancel"
+msgstr ""
+
+msgid "Restore"
+msgstr ""
+
 msgid "None"
 msgstr ""
 
@@ -144,5 +162,8 @@ msgid ""
 "Backspace removes it, Esc cancels."
 msgstr ""
 
-msgid "Cancel"
+#, javascript-format
+msgid ""
+"%s is already used by “%s”.\n"
+"Press another one, or Esc to cancel."
 msgstr ""

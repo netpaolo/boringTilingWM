@@ -64,7 +64,11 @@ e anche le finestre tornano alla posizione che avevano da libere.
 | `Super+T` | app flottante o affiancata |
 | `Super+Y` | attiva o disattiva il tiling |
 
-Si cambiano tutte dalle [preferenze](#preferenze).
+Si cambiano tutte dalle [preferenze](#preferenze), che rifiutano una combinazione già
+usata da un'altra azione e possono ripristinare quelle predefinite.
+
+Se un comando non è possibile, per esempio perché le finestre non ci starebbero, la
+finestra lampeggia di rosso.
 
 Per esempio, `Super+B` su Orologi, la terza di tre colonne, la impila sotto File:
 
@@ -119,9 +123,9 @@ e ridimensionare liberamente.
 
 ![Una sola finestra al centro dello schermo](screenshots/singola.png)
 
-### Massimo 5 finestre per desktop
+### Limita le finestre per desktop
 
-Dalla sesta in poi le finestre passano al primo desktop successivo che ha posto,
+Il massimo si può scegliere, di base è 5. Le finestre in più passano al primo desktop successivo che ha posto,
 creandolo se serve. Se quella spostata è la finestra attiva, la vista la segue.
 
 - Il conto è separato per ogni monitor ed esclude finestre flottanti, dialoghi e
@@ -141,7 +145,7 @@ creandolo se serve. Se quella spostata è la finestra attiva, la vista la segue.
 | `extension.js` | scorciatoie e pulsante nelle impostazioni rapide |
 | `prefs.js` | preferenze |
 | `about.js` | testi della finestra About |
-| `stylesheet.css` | stile del bordo e dell'anteprima di trascinamento |
+| `stylesheet.css` | stile del bordo, dell'anteprima di trascinamento e del lampo rosso |
 | `po/` | traduzioni |
 | `schemas/` | impostazioni e valori predefiniti |
 | `metadata.json` | dati dell'estensione; il numero di versione è in `version-name` |

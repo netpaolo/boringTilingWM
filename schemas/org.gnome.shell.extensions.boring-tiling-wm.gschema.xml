@@ -4,8 +4,9 @@
     <key name="enabled" type="b"><default>true</default></key>
     <key name="gap" type="i"><range min="0" max="64"/><default>8</default></key>
     <key name="center-single" type="b"><default>false</default></key>
-    <!-- oltre 5 finestre, le nuove vanno in un altro workspace -->
+    <!-- oltre 'max-windows' finestre, le nuove vanno in un altro workspace -->
     <key name="overflow" type="b"><default>false</default></key>
+    <key name="max-windows" type="i"><range min="1" max="20"/><default>5</default></key>
     <!-- evidenzia la finestra attiva col colore principale di GNOME -->
     <key name="border" type="b"><default>true</default></key>
     <key name="floating-apps" type="as">

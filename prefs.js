@@ -60,11 +60,16 @@ export default class BoringTilingPreferences extends ExtensionPreferences {
         settings.bind('center-single', single, 'active', Gio.SettingsBindFlags.DEFAULT);
         general.add(single);
         const overflow = new Adw.SwitchRow({
-            title: _('At most 5 windows per workspace'),
+            title: _('Limit windows per workspace'),
             subtitle: _('Extra windows move to a later workspace'),
         });
         settings.bind('overflow', overflow, 'active', Gio.SettingsBindFlags.DEFAULT);
         general.add(overflow);
+        const max = Adw.SpinRow.new_with_range(1, 20, 1);
+        max.title = _('Maximum windows');
+        settings.bind('max-windows', max, 'value', Gio.SettingsBindFlags.DEFAULT);
+        settings.bind('overflow', max, 'sensitive', Gio.SettingsBindFlags.GET);
+        general.add(max);
         const border = new Adw.SwitchRow({
             title: _('Highlight the focused window'),
             subtitle: _('Border in the GNOME accent color'),
@@ -84,7 +89,15 @@ export default class BoringTilingPreferences extends ExtensionPreferences {
 
         page.add(this._floatingApps(settings));
 
+        const reset = new Gtk.Button({
+            icon_name: 'edit-undo-symbolic',
+            tooltip_text: _('Restore default shortcuts'),
+            valign: Gtk.Align.CENTER,
+            css_classes: ['flat'],
+        });
+        reset.connect('clicked', () => this._confirmReset(window, settings));
         const keys = new Adw.PreferencesGroup({
+            header_suffix: reset,
             title: _('Shortcuts'),
             description: _('Click to change them. If one does not respond, GNOME is already using it.'),
         });
@@ -150,6 +163,28 @@ export default class BoringTilingPreferences extends ExtensionPreferences {
         }).present(window);
     }
 
+    _confirmReset(window, settings) {
+        const dialog = new Adw.AlertDialog({
+            heading: _('Restore default shortcuts?'),
+            body: _('All the shortcuts you changed will be lost.'),
+        });
+        dialog.add_response('cancel', _('Cancel'));
+        dialog.add_response('reset', _('Restore'));
+        dialog.set_response_appearance('reset', Adw.ResponseAppearance.DESTRUCTIVE);
+        dialog.connect('response::reset',
+            () => Object.keys(SHORTCUTS).forEach(key => settings.reset(key)));
+        dialog.present(window);
+    }
+
+    /** L'altra azione che usa già questa combinazione, se c'è. */
+    _usedBy(settings, key, value, mods) {
+        return Object.keys(SHORTCUTS).find(other => other !== key &&
+            settings.get_strv(other).some(accel => {
+                const [ok, otherValue, otherMods] = Gtk.accelerator_parse(accel);
+                return ok && otherValue === value && otherMods === mods;
+            }));
+    }
+
     _shortcutRow(window, settings, key, title) {
         const row = new Adw.ActionRow({title, activatable: true});
         const label = new Gtk.Label({css_classes: ['dim-label']});
@@ -186,8 +221,16 @@ export default class BoringTilingPreferences extends ExtensionPreferences {
                 const [ok, plain] = Gdk.Display.get_default().translate_key(keycode, 0, 0);
                 const value = Gdk.keyval_to_lower(ok ? plain : keyval);
                 if (mods & ~Gdk.ModifierType.SHIFT_MASK && Gtk.accelerator_valid(value, mods)) {
-                    settings.set_strv(key, [Gtk.accelerator_name(value, mods)]);
-                    dialog.close();
+                    const other = this._usedBy(settings, key, value, mods);
+                    if (other) {
+                        // resta aperta: si può premere subito un'altra combinazione
+                        dialog.body = _('%s is already used by “%s”.\nPress another one, or Esc to cancel.')
+                            .replace('%s', () => Gtk.accelerator_get_label(value, mods))
+                            .replace('%s', () => _(SHORTCUTS[other]));
+                    } else {
+                        settings.set_strv(key, [Gtk.accelerator_name(value, mods)]);
+                        dialog.close();
+                    }
                 }
             }
             return Gdk.EVENT_STOP;

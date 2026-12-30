@@ -2,7 +2,7 @@ msgid ""
 msgstr ""
 "Project-Id-Version: boringTilingWM\n"
 "Report-Msgid-Bugs-To: \n"
-"POT-Creation-Date: 2026-12-29 18:15+0100\n"
+"POT-Creation-Date: 2026-12-30 15:29+0100\n"
 "PO-Revision-Date: 2026-12-29 12:00+0100\n"
 "Last-Translator: Paolo Raccuglia\n"
 "Language-Team: Italian\n"
@@ -93,11 +93,14 @@ msgstr "Centra la finestra singola"
 msgid "A lone window stays centered at its own size"
 msgstr "Se è sola resta al centro, con la sua dimensione"
 
-msgid "At most 5 windows per workspace"
-msgstr "Massimo 5 finestre per desktop"
+msgid "Limit windows per workspace"
+msgstr "Limita le finestre per desktop"
 
 msgid "Extra windows move to a later workspace"
 msgstr "Quelle in più passano a un desktop successivo"
+
+msgid "Maximum windows"
+msgstr "Numero massimo di finestre"
 
 msgid "Highlight the focused window"
 msgstr "Evidenzia la finestra attiva"
@@ -113,6 +116,9 @@ msgstr "Spessore del bordo"
 
 msgid "0 hides it"
 msgstr "0 per nasconderlo"
+
+msgid "Restore default shortcuts"
+msgstr "Ripristina le scorciatoie predefinite"
 
 msgid "Shortcuts"
 msgstr "Scorciatoie"
@@ -130,6 +136,18 @@ msgstr "Restano fuori dalla griglia. Toglile da qui per riaffiancarle."
 msgid "Tile again"
 msgstr "Riaffianca"
 
+msgid "Restore default shortcuts?"
+msgstr "Ripristinare le scorciatoie predefinite?"
+
+msgid "All the shortcuts you changed will be lost."
+msgstr "Tutte le scorciatoie che hai cambiato andranno perse."
+
+msgid "Cancel"
+msgstr "Annulla"
+
+msgid "Restore"
+msgstr "Ripristina"
+
 msgid "None"
 msgstr "Nessuna"
 
@@ -140,5 +158,10 @@ msgstr ""
 "Premi la nuova combinazione.\n"
 "Backspace la rimuove, Esc annulla."
 
-msgid "Cancel"
-msgstr "Annulla"
+#, javascript-format
+msgid ""
+"%s is already used by “%s”.\n"
+"Press another one, or Esc to cancel."
+msgstr ""
+"%s è già usata da “%s”.\n"
+"Premine un'altra, o Esc per annullare."
