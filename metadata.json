@@ -3,7 +3,7 @@
   "name": "boringTilingWM",
   "description": "Essential i3-style tiling",
   "url": "https://github.com/netpaolo/boringTilingWM",
-  "version-name": "0.1.1",
+  "version-name": "0.2",
   "shell-version": ["51"],
   "session-modes": ["user", "unlock-dialog"],
   "gettext-domain": "boringTilingWM@netpaolo.github.io",
