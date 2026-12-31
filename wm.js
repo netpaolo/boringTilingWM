@@ -146,7 +146,7 @@ export class WindowManager {
             const monitor = global.display.get_monitor_neighbor_index(win.get_monitor(), side);
             if (monitor < 0)
                 return false;
-            win.move_to_monitor(monitor);
+            this._moveToMonitor(win, monitor);
             return true;
         });
     }
@@ -229,18 +229,21 @@ export class WindowManager {
             return;
         const entry = {
             leaf: null, screen: null,
+            place: null, // last {workspace, monitor} it belonged to, to tell when it moves
+            heading: null, // monitor it is moving to, until it gets there
             saved: null, // floating position, kept while it is in the grid
             homeless: false, // should be tiled but there is no room
             order: 0, // insertion order
             observed: [0, 0], // sizes below which the app refused to shrink
             oversized: 0,
-            undersized: 0, // attempts to make it fill its assigned slot
+            undersized: 0, // attempts to make it fill its assigned slot, or go there
             alone: null, // where the user put the window when it is alone
             ready, // false until the window has drawn something
             fresh: true, // the first insertion removes maximization
             stale: false, // just unmaximized: the size we read is not reliable
             raised: false, // kept above the others by us
             big: null, // was it maximized or fullscreen at the last _sync()? null = never seen
+            enlarged: false, // became big just now: it may still have to reach its monitor
             origin: null, // where it was before getting its own workspace: {from, to, restore}
             floating: null, // choice for this window only; null = same as its app
             ids: [],
@@ -417,6 +420,10 @@ export class WindowManager {
         if (!this._enabled)
             this._entries.forEach((entry, win) => this._restore(win, entry));
 
+        for (const [win, entry] of this._entries) {
+            if (entry.heading === win.get_monitor())
+                entry.heading = null;
+        }
         this._trackBig();
         if (this._enabled && this._settings.get_boolean('overflow'))
             this._overflow();
@@ -427,6 +434,8 @@ export class WindowManager {
             const target = this._targetFor(win, entry);
             const {screen} = entry;
             entry.homeless = false;
+            if (target && screen && entry.heading !== null)
+                continue; // on its way: it is sorted out when it arrives
             if (target && screen?.workspace === target.workspace && screen.monitor === target.monitor) {
                 entry.leaf.min = this._minSize(win, entry);
                 continue;
@@ -471,6 +480,21 @@ export class WindowManager {
                 this._release(win, entry);
             }
         }
+
+        // 4. windows that just arrived, opened or moved here, do not share with maximized ones
+        for (const [win, entry] of this._entries) {
+            const {place} = entry;
+            const now = entry.screen ?? this._targetFor(win, entry);
+            if (!now)
+                continue;
+            entry.place = {workspace: now.workspace, monitor: now.monitor};
+            if (entry.leaf && (place?.workspace !== now.workspace || place.monitor !== now.monitor)) {
+                // maximized on arrival (dropped at the top edge of another monitor): it was asked for
+                if (!entry.enlarged && entry.screen.tree.leaves().length > 1)
+                    this._shrink(win, entry);
+                this._makeRoom(win, now);
+            }
+        }
         for (const [win, entry] of this._entries)
             this._keepAbove(win, entry, this._isFloating(win, entry));
 
@@ -497,6 +521,7 @@ export class WindowManager {
             entry.big = big;
             if (was === null || big === was)
                 continue;
+            entry.enlarged = big; // until _settle()
             if (!big)
                 this._bringBack(win, entry);
             else if (this._enabled && this._settings.get_boolean('isolate-big'))
@@ -538,6 +563,29 @@ export class WindowManager {
         entry.origin = {from, to, restore};
     }
 
+    /**
+     * A window just opened or moved next to a maximized one, which would cover it or be covered:
+     * the maximized one shrinks and stays here. Fullscreen ones are left alone.
+     */
+    _makeRoom(arrived, {workspace, monitor}) {
+        for (const [win, entry] of this._entries) {
+            if (win === arrived || win.minimized ||
+                win.window_type !== Meta.WindowType.NORMAL || win.get_monitor() !== monitor ||
+                (win.is_on_all_workspaces() ? null : win.get_workspace()) !== workspace)
+                continue;
+            this._shrink(win, entry);
+        }
+    }
+
+    /** Unmaximizes the window without sending it back to where it was before. */
+    _shrink(win, entry) {
+        if (!win.is_maximized() || win.fullscreen)
+            return;
+        entry.origin = null; // or _bringBack() would move it away
+        win.unmaximize();
+        entry.stale = true;
+    }
+
     _bringBack(win, entry) {
         const {origin} = entry;
         entry.origin = null;
@@ -549,6 +597,23 @@ export class WindowManager {
         this._changeWorkspace(win, origin.from, global.display.get_current_time_roundtrip());
         if (!win.minimized)
             origin.restore?.();
+    }
+
+    /**
+     * Mutter pushes a window that does not fit in the new monitor back to the old one,
+     * e.g. when only the new one has the panel: it must shrink on the way. The app
+     * applies the size later: until then the window is still on the old monitor.
+     */
+    _moveToMonitor(win, monitor) {
+        const area = win.get_work_area_for_monitor(monitor);
+        const {width, height} = win.get_frame_rect();
+        if (win.fullscreen || win.is_maximized() || (width <= area.width && height <= area.height)) {
+            win.move_to_monitor(monitor);
+            return;
+        }
+        this._entries.get(win).heading = monitor;
+        win.move_resize_frame(true, area.x, area.y,
+            Math.min(width, area.width), Math.min(height, area.height));
     }
 
     _exists(workspace) {
@@ -612,7 +677,7 @@ export class WindowManager {
             // leave behind windows opened while the view is moving
             const ready = entry.ready || win.get_workspace()?.active === false;
             const target = this._targetFor(win, entry, ready);
-            if (!target?.workspace)
+            if (!target?.workspace || entry.heading !== null)
                 continue; // monitor without its own workspaces: nowhere to move it
             const {workspace, monitor} = target;
             const settled = entry.screen?.workspace === workspace && entry.screen.monitor === monitor;
@@ -676,6 +741,8 @@ export class WindowManager {
             for (const {win} of tree.leaves()) {
                 const entry = this._entries.get(win);
                 const rect = this._rectFor(entry);
+                if (entry.heading !== null && entry.heading !== entry.screen.monitor)
+                    continue; // or it would be pulled back to the monitor it is leaving
                 // fullscreen or maximized by choice: it keeps its place
                 if (win !== except && !win.fullscreen && !win.is_maximized()) {
                     this._place(win, rect, entry.stale);
@@ -707,24 +774,31 @@ export class WindowManager {
     /**
      * Many apps declare no minimum size but stay larger than their assigned slot.
      * The first time we retry, the second time we accept the actual size.
-     * Others, when just opened, ignore the assigned size and stay smaller:
-     * we retry at most MAX_GROW times.
+     * Others, when just opened, ignore the assigned size and stay smaller, or are
+     * centered by Mutter after we unmaximize them: we retry at most MAX_GROW times.
      */
     _settle() {
         if (this._grab)
             return;
         let retry = false, learned = false;
         for (const [win, entry] of this._entries) {
+            entry.enlarged = false;
+            if (entry.heading !== null) {
+                entry.heading = null; // it never got there: tile it where it is
+                learned = true;
+                continue;
+            }
             const rect = entry.leaf && this._rectFor(entry);
             if (!rect || win.fullscreen || win.get_maximize_flags())
                 continue;
-            if (!this._isSmaller(win, rect)) {
+            const r = win.get_frame_rect();
+            const misplaced = r.x !== rect.x || r.y !== rect.y;
+            if (!misplaced && !this._isSmaller(win, rect)) {
                 entry.undersized = 0;
             } else if (entry.undersized < MAX_GROW) {
                 entry.undersized++;
                 retry = true;
             }
-            const r = win.get_frame_rect();
             const wide = r.width > rect.width + 2, tall = r.height > rect.height + 2;
             if (!wide && !tall) {
                 entry.oversized = 0;
@@ -1025,9 +1099,9 @@ export class WindowManager {
         if (moved) {
             const from = entry.screen;
             entry.screen = screen;
-            entry.leaf.win.move_to_monitor(screen.monitor);
+            this._moveToMonitor(entry.leaf.win, screen.monitor);
             if (!side)
-                leaf.win.move_to_monitor(from.monitor);
+                this._moveToMonitor(leaf.win, from.monitor);
         }
     }
 }

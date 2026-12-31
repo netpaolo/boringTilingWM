@@ -143,6 +143,10 @@ creandolo se serve. Se quella spostata è la finestra attiva, la vista la segue.
 Attiva di base. Quando massimizzi una finestra o la metti a schermo intero, passa a un
 nuovo desktop subito dopo quello attuale. Quando la ripristini, torna al suo posto.
 
+- Se apri o sposti una finestra dove ce n'è una massimizzata, quest'ultima smette di
+  esserlo: resta nello stesso desktop e le due si affiancano. Succede anche con l'opzione
+  spenta, ma non con le finestre a schermo intero, o se la finestra che arriva è flottante.
+- Se sposti una finestra massimizzata dove ce ne sono altre affiancate, si affianca a loro.
 - Resta dov'è se è già sola sul suo monitor, o se si apre già massimizzata o a schermo
   intero.
 - Non vale sui monitor secondari se GNOME usa i desktop solo sul primario.

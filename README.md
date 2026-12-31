@@ -141,6 +141,10 @@ needed. If the moved window is the focused one, the view follows it.
 On by default. When you maximize a window or make it fullscreen, it moves to a new
 workspace right after the current one. When you restore it, it goes back to its place.
 
+- If you open or move a window next to a maximized one, the latter is no longer maximized:
+  it stays in the same workspace and the two are tiled. This happens even with the option
+  off, but not with fullscreen windows, or if the window that arrives floats.
+- If you move a maximized window where there are other tiled ones, it is tiled with them.
 - It stays where it is if it is already alone on its monitor, or if it opens maximized
   or fullscreen.
 - It does not apply to secondary monitors if GNOME uses workspaces on the primary only.
