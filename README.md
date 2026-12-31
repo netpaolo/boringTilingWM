@@ -51,8 +51,8 @@ No window shrinks below its app's minimum size. If the largest window cannot be 
 the new one goes wherever else it fits. If the screen is full it stays free, above the
 grid, and tiles itself as soon as space opens up.
 
-While tiling is on, GNOME's snapping (dragging to the screen edges and
-`Super+Left/Right`) is off. Turning off tiling or the extension restores it, and windows
+While tiling is on, GNOME's snapping (dragging to the side edges and
+`Super+Left/Right`) is off; dragging to the top edge still maximizes. Turning off tiling or the extension restores it, and windows
 also return to the position they had before being tiled.
 
 ## Shortcuts
@@ -84,6 +84,7 @@ For example, `Super+B` on Clocks, the third of three columns, stacks it below Fi
 
 Drag a window onto another: the highlighted area shows where it will land.
 Drag an edge to resize: the neighbors adapt.
+Drag a window to the top edge of the screen to maximize it, as usual in GNOME.
 
 | Near a side: it tiles there | In the center: the two swap |
 |---|---|
@@ -134,6 +135,17 @@ needed. If the moved window is the focused one, the view follows it.
   minimized windows.
 - It does not apply to secondary monitors if GNOME uses workspaces on the primary only.
 - With a fixed number of workspaces, if they are all full the window stays where it is.
+
+### Maximized windows in their own workspace
+
+On by default. When you maximize a window or make it fullscreen, it moves to a new
+workspace right after the current one. When you restore it, it goes back to its place.
+
+- It stays where it is if it is already alone on its monitor, or if it opens maximized
+  or fullscreen.
+- It does not apply to secondary monitors if GNOME uses workspaces on the primary only.
+- With a fixed number of workspaces it uses an empty one; if there is none, it stays
+  where it is.
 
 ## Development
 

@@ -2,7 +2,7 @@ msgid ""
 msgstr ""
 "Project-Id-Version: boringTilingWM\n"
 "Report-Msgid-Bugs-To: \n"
-"POT-Creation-Date: 2026-12-30 15:29+0100\n"
+"POT-Creation-Date: 2026-12-31 11:09+0100\n"
 "PO-Revision-Date: 2026-12-29 12:00+0100\n"
 "Last-Translator: Paolo Raccuglia\n"
 "Language-Team: Italian\n"
@@ -101,6 +101,12 @@ msgstr "Quelle in più passano a un desktop successivo"
 
 msgid "Maximum windows"
 msgstr "Numero massimo di finestre"
+
+msgid "Maximized windows in their own workspace"
+msgstr "Finestre massimizzate in un desktop proprio"
+
+msgid "Also fullscreen ones. They go back when restored"
+msgstr "Anche quelle a schermo intero. Ripristinate, tornano al loro posto"
 
 msgid "Highlight the focused window"
 msgstr "Evidenzia la finestra attiva"

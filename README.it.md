@@ -51,8 +51,8 @@ Nessuna finestra scende sotto la misura minima della sua app. Se la più grande 
 può dividere, la nuova va dove c'è posto. Se lo schermo è pieno resta libera, sopra la
 griglia, e si affianca da sola appena si libera spazio.
 
-Con il tiling attivo lo snap di GNOME (trascinamento ai bordi dello schermo e
-`Super+Sinistra/Destra`) è spento. Disattivando il tiling o l'estensione torna com'era,
+Con il tiling attivo lo snap di GNOME (trascinamento ai bordi laterali e
+`Super+Sinistra/Destra`) è spento; trascinare sul bordo alto massimizza ancora. Disattivando il tiling o l'estensione torna com'era,
 e anche le finestre tornano alla posizione che avevano da libere.
 
 ## Scorciatoie
@@ -84,6 +84,7 @@ Per esempio, `Super+B` su Orologi, la terza di tre colonne, la impila sotto File
 
 Trascina una finestra su un'altra: l'area evidenziata mostra dove finirà.
 Trascina un bordo per ridimensionare: le vicine si adattano.
+Trascina una finestra sul bordo alto dello schermo per massimizzarla, come di solito in GNOME.
 
 | Vicino a un lato: si affianca lì | Al centro: le due si scambiano |
 |---|---|
@@ -136,6 +137,16 @@ creandolo se serve. Se quella spostata è la finestra attiva, la vista la segue.
   finestre minimizzate.
 - Non vale sui monitor secondari se GNOME usa i desktop solo sul primario.
 - Con un numero fisso di desktop, se sono tutti pieni la finestra resta dov'è.
+
+### Finestre massimizzate in un desktop proprio
+
+Attiva di base. Quando massimizzi una finestra o la metti a schermo intero, passa a un
+nuovo desktop subito dopo quello attuale. Quando la ripristini, torna al suo posto.
+
+- Resta dov'è se è già sola sul suo monitor, o se si apre già massimizzata o a schermo
+  intero.
+- Non vale sui monitor secondari se GNOME usa i desktop solo sul primario.
+- Con un numero fisso di desktop ne usa uno vuoto; se non ce ne sono, resta dov'è.
 
 ## Sviluppo
 

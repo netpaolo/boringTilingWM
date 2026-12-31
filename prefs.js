@@ -70,6 +70,12 @@ export default class BoringTilingPreferences extends ExtensionPreferences {
         settings.bind('max-windows', max, 'value', Gio.SettingsBindFlags.DEFAULT);
         settings.bind('overflow', max, 'sensitive', Gio.SettingsBindFlags.GET);
         general.add(max);
+        const isolate = new Adw.SwitchRow({
+            title: _('Maximized windows in their own workspace'),
+            subtitle: _('Also fullscreen ones. They go back when restored'),
+        });
+        settings.bind('isolate-big', isolate, 'active', Gio.SettingsBindFlags.DEFAULT);
+        general.add(isolate);
         const border = new Adw.SwitchRow({
             title: _('Highlight the focused window'),
             subtitle: _('Border in the GNOME accent color'),
