@@ -1,6 +1,8 @@
-<img src="icon.png" width="128" alt="">
+<p align="center">
+  <img src="icon.png" width="128" alt="">
+</p>
 
-# Boring Tiling WM
+<h1 align="center">Boring Tiling WM</h1>
 
 [English](README.md) | Italiano
 
