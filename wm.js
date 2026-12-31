@@ -10,10 +10,10 @@ import * as Main from 'resource:///org/gnome/shell/ui/main.js';
 import {Tree, dropSide, swap} from './tree.js';
 
 const RESIZE_STEP = 60;
-const MAX_GROW = 2; // poi si accetta che l'app resti più piccola del suo posto
-const SETTLE_MS = 500; // tempo dato alle app per ridimensionarsi
-const FLASH_MS = 300; // durata del lampo quando un comando è rifiutato
-const WINDOW_RADIUS = 12; // angoli delle finestre GNOME
+const MAX_GROW = 2; // then accept that the app stays smaller than its slot
+const SETTLE_MS = 500; // time given to apps to resize
+const FLASH_MS = 300; // how long the flash lasts when a command is refused
+const WINDOW_RADIUS = 12; // corner radius of GNOME windows
 const DIRECTIONS = {
     left: {vertical: false, forward: false, screen: Meta.DisplayDirection.LEFT},
     right: {vertical: false, forward: true, screen: Meta.DisplayDirection.RIGHT},
@@ -27,13 +27,13 @@ const MOVE_OPS = [
 const box = r => ({x: r.x, y: r.y, width: r.width, height: r.height});
 const contains = (r, x, y) =>
     x >= r.x && x < r.x + r.width && y >= r.y && y < r.y + r.height;
-// showing_on_its_workspace() da sola è vera anche per le finestre degli altri workspace
+// showing_on_its_workspace() alone is also true for windows on other workspaces
 const isVisible = win => win.showing_on_its_workspace() &&
     win.located_on_workspace(global.workspace_manager.get_active_workspace());
 
 /**
- * I segnali non modificano il layout: chiedono solo un _sync(), che confronta
- * le finestre vive con gli alberi (uno per workspace e monitor) e li riallinea.
+ * Signals never change the layout: they only request a _sync(), which compares
+ * the live windows with the trees (one per workspace and monitor) and realigns them.
  */
 export class WindowManager {
     constructor(settings) {
@@ -52,8 +52,8 @@ export class WindowManager {
         this._flash = new St.Widget({style_class: 'boring-tiling-refused', visible: false});
         global.window_group.add_child(this._flash);
         this._flashId = 0;
-        this._refused = null; // finestra da far lampeggiare al prossimo _sync()
-        this._focused = null; // finestra evidenziata
+        this._refused = null; // window to flash at the next _sync()
+        this._focused = null; // highlighted window
         this._focusedIds = [];
 
         const sync = () => this._queueSync();
@@ -101,7 +101,7 @@ export class WindowManager {
         this._preview.destroy();
     }
 
-    // --- comandi ---
+    // --- commands ---
 
     focus(direction) {
         const win = global.display.focus_window;
@@ -114,7 +114,7 @@ export class WindowManager {
         const from = tile ?? win.get_frame_rect();
         const center = (r, p, l) => r[p] + r[l] / 2;
 
-        // la più vicina in quella direzione; a parità, la più allineata
+        // the nearest one in that direction; if tied, the best aligned
         let best = null, bestScore = Infinity;
         for (const [other, {leaf, raised}] of this._entries) {
             if (other === win || !(leaf || raised) || !isVisible(other))
@@ -122,7 +122,7 @@ export class WindowManager {
             const r = leaf?.rect ?? other.get_frame_rect();
             const [a, b] = forward ? [from, r] : [r, from];
             const dist = center(b, pos, len) - center(a, pos, len);
-            // tra affiancate non basta il centro: deve stare tutta oltre il bordo
+            // between tiles the center is not enough: it must lie entirely past the edge
             if (dist <= 0 || (tile && leaf && b[pos] < a[pos] + a[len]))
                 continue;
             const overlap = Math.min(r[xpos] + r[xlen], from[xpos] + from[xlen]) -
@@ -166,7 +166,7 @@ export class WindowManager {
         this._withFocused((leaf, tree) => tree.resize(leaf, vertical, sign * RESIZE_STEP));
     }
 
-    /** Sgancia o riaggancia tutta l'app; dialoghi e simili solo per sé. */
+    /** Floats or tiles the whole app; dialogs and the like only for themselves. */
     toggleFloat() {
         const win = global.display.focus_window;
         const entry = this._entries.get(win);
@@ -187,20 +187,20 @@ export class WindowManager {
         this._queueSync();
     }
 
-    // --- finestre ---
+    // --- windows ---
 
     get _enabled() {
         return this._settings.get_boolean('enabled');
     }
 
-    /** Esegue un comando sulla finestra attiva; `fn` restituisce false se non ha effetto. */
+    /** Runs a command on the focused window; `fn` returns false if it had no effect. */
     _withFocused(fn) {
         const win = global.display.focus_window;
         const entry = this._entries.get(win);
         if (!entry || !this._enabled || this._grab)
             return;
         if (!entry.leaf) {
-            this._refuse(win); // libera: non ha un posto nella griglia
+            this._refuse(win); // floating: it has no place in the grid
             return;
         }
         const {tree} = entry.screen;
@@ -209,13 +209,13 @@ export class WindowManager {
         const done = fn(entry.leaf, tree, win);
         const cramped = fitted && !tree.fits();
         if (cramped)
-            undo(); // non ci starebbero: meglio non fare nulla
+            undo(); // they would not fit: better to do nothing
         if (!done || cramped)
             this._refuse(win);
         this._queueSync();
     }
 
-    /** Segnala che il comando non è possibile, quando la finestra è al suo posto. */
+    /** Signals that the command is not possible, once the window is in its place. */
     _refuse(win) {
         this._refused = win;
         this._queueSync();
@@ -226,26 +226,26 @@ export class WindowManager {
             return;
         const entry = {
             leaf: null, screen: null,
-            saved: null, // posizione da libera, mentre è nella griglia
-            homeless: false, // andrebbe affiancata ma non c'è spazio
-            order: 0, // ordine di inserimento
-            observed: [0, 0], // misure sotto cui l'app si è rifiutata di scendere
+            saved: null, // floating position, kept while it is in the grid
+            homeless: false, // should be tiled but there is no room
+            order: 0, // insertion order
+            observed: [0, 0], // sizes below which the app refused to shrink
             oversized: 0,
-            undersized: 0, // tentativi di farle riempire il posto assegnato
-            alone: null, // dove l'utente ha messo la finestra quando è sola
-            ready, // false finché la finestra non ha disegnato qualcosa
-            fresh: true, // al primo inserimento si toglie la massimizzazione
-            stale: false, // appena smassimizzata: la misura letta non è attendibile
-            raised: false, // tenuta sopra le altre da noi
-            floating: null, // scelta per questa sola finestra; null = come la sua app
+            undersized: 0, // attempts to make it fill its assigned slot
+            alone: null, // where the user put the window when it is alone
+            ready, // false until the window has drawn something
+            fresh: true, // the first insertion removes maximization
+            stale: false, // just unmaximized: the size we read is not reliable
+            raised: false, // kept above the others by us
+            floating: null, // choice for this window only; null = same as its app
             ids: [],
         };
         this._entries.set(win, entry);
 
         const sync = () => this._queueSync();
         const on = (obj, name, fn) => entry.ids.push([obj, obj.connect(name, fn)]);
-        // Da qui in poi la finestra non va più toccata: spostarla mentre Mutter
-        // la distrugge manda in segfault l'intera shell.
+        // From here on the window must not be touched: moving it while Mutter
+        // destroys it segfaults the whole shell.
         on(win, 'unmanaging', () => this._untrack(win));
         on(win, 'workspace-changed', sync);
         for (const prop of ['minimized', 'fullscreen', 'above', 'on-all-workspaces', 'wm-class',
@@ -280,7 +280,7 @@ export class WindowManager {
     }
 
     _drop(entry) {
-        // la fotografia del ridimensionamento conterrebbe una finestra che non c'è più
+        // the resize snapshot would contain a window that no longer exists
         if (this._grab)
             this._grab.undo = null;
         if (entry.leaf)
@@ -288,7 +288,7 @@ export class WindowManager {
         entry.leaf = entry.screen = entry.alone = null;
     }
 
-    /** Riporta la finestra dov'era da libera, ma sul monitor in cui si trova ora. */
+    /** Puts the window back where it was when floating, but on its current monitor. */
     _release(win, entry) {
         const {saved} = entry;
         entry.saved = null;
@@ -302,7 +302,7 @@ export class WindowManager {
         this._place(win, saved);
     }
 
-    /** Il tiling si spegne: la finestra torna libera. */
+    /** Tiling is turning off: the window floats again. */
     _restore(win, entry) {
         const tiled = entry.leaf || win.minimized;
         this._drop(entry);
@@ -310,14 +310,14 @@ export class WindowManager {
             this._release(win, entry);
     }
 
-    /** È scesa sotto la misura che credevamo minima: l'app era solo lenta. */
+    /** It went below the size we thought was its minimum: the app was just slow. */
     _forgetObserved(win, entry) {
         const {width, height} = win.get_frame_rect();
         if (width < entry.observed[0] - 2 || height < entry.observed[1] - 2) {
             entry.observed = [0, 0];
             this._queueSync();
         }
-        // appena aperta può tornare alla misura che aveva salvato (es. File)
+        // a newly opened window may go back to its own saved size (e.g. Files)
         if (entry.leaf && entry.undersized < MAX_GROW && this._isSmaller(win, this._rectFor(entry)))
             this._queueSettle();
     }
@@ -327,7 +327,7 @@ export class WindowManager {
         return width < rect.width - 2 || height < rect.height - 2;
     }
 
-    /** Una finestra libera resta sopra la griglia, o sparirebbe al primo clic. */
+    /** A floating window stays above the grid, or it would vanish at the first click. */
     _keepAbove(win, entry, above) {
         if (above && !entry.raised && !win.is_above()) {
             entry.raised = true;
@@ -335,31 +335,31 @@ export class WindowManager {
         } else if (!above && entry.raised) {
             entry.raised = false;
             win.unmake_above();
-            // resterebbe comunque in cima, coprendo la finestra in uso (es. le preferenze)
+            // it would still be on top, covering the window in use (e.g. the preferences)
             const focused = global.display.focus_window;
             if (focused !== win)
                 focused?.raise();
         }
     }
 
-    /** Identifica l'app anche dopo un riavvio; null se non si dichiara. */
+    /** Identifies the app even after a restart; null if it does not declare itself. */
     _appId(win) {
         return win.get_sandboxed_app_id() || win.get_wm_class() || null;
     }
 
-    /** Sganciata dall'utente: resta fuori dalla griglia finché non la riaggancia. */
+    /** Detached by the user: stays out of the grid until they tile it again. */
     _isDetached(win, entry) {
         return entry.floating ?? this._settings.get_strv('floating-apps').includes(this._appId(win));
     }
 
-    /** Dialoghi, finestre a dimensione fissa o in primo piano: libere da sole. */
+    /** Dialogs, fixed-size or always-on-top windows: they float on their own. */
     _isSpecial(win, entry) {
         const big = win.fullscreen || win.get_maximize_flags() !== 0;
         return !!win.get_transient_for() || win.is_skip_taskbar() ||
             (win.is_above() && !entry.raised) || (!big && !win.allows_resize());
     }
 
-    /** Va tenuta sopra la griglia? */
+    /** Should it be kept above the grid? */
     _isFloating(win, entry) {
         if (!this._enabled || !entry.ready || win.window_type !== Meta.WindowType.NORMAL)
             return false;
@@ -367,15 +367,15 @@ export class WindowManager {
             (entry.floating === true || !this._isSpecial(win, entry)));
     }
 
-    /** Dove va affiancata la finestra, o null se deve restare libera. */
+    /** Where the window should be tiled, or null if it must float. */
     _targetFor(win, entry, ready = entry.ready) {
         if (!this._enabled || !ready || win.minimized || this._isDetached(win, entry))
             return null;
         const monitor = win.get_monitor();
         if (monitor < 0 || win.window_type !== Meta.WindowType.NORMAL)
             return null;
-        // Con "workspace solo sul primario" le finestre degli altri monitor
-        // risultano su tutti i workspace: lì l'albero è unico.
+        // With "workspaces on primary display only", windows on the other monitors
+        // appear on all workspaces: there is a single tree there.
         const sticky = win.is_on_all_workspaces();
         if (sticky && monitor === global.display.get_primary_monitor())
             return null;
@@ -407,7 +407,7 @@ export class WindowManager {
 
     _sync() {
         if (this._grab)
-            return; // si riallinea a fine trascinamento
+            return; // realigned when the drag ends
 
         if (!this._enabled)
             this._entries.forEach((entry, win) => this._restore(win, entry));
@@ -415,7 +415,7 @@ export class WindowManager {
         if (this._enabled && this._settings.get_boolean('overflow'))
             this._overflow();
 
-        // 1. toglie le finestre che non stanno più al loro posto
+        // 1. remove the windows that no longer belong where they are
         const waiting = [];
         for (const [win, entry] of this._entries) {
             const target = this._targetFor(win, entry);
@@ -429,12 +429,12 @@ export class WindowManager {
             if (target)
                 waiting.push([win, entry, target]);
             else if (this._isDetached(win, entry) && !win.fullscreen && !win.is_maximized())
-                this._release(win, entry); // sganciata insieme al resto dell'app
+                this._release(win, entry); // detached along with the rest of the app
         }
         this._screens = this._screens.filter(s => s.tree.leaves().length);
         this._screens.forEach(s => this._layout(s));
 
-        // 2. se non ci stanno tutte, cerca un altro posto alle ultime arrivate
+        // 2. if they do not all fit, find another place for the latest arrivals
         for (const screen of this._screens) {
             while (!screen.tree.fits()) {
                 const [win, entry] = [...this._entries].filter(([, e]) => e.screen === screen)
@@ -445,7 +445,7 @@ export class WindowManager {
             }
         }
 
-        // 3. inserisce le nuove; chi non trova posto resta libera e riprova dopo
+        // 3. insert the new ones; those without room float and are retried later
         for (const [win, entry, target] of waiting) {
             if (entry.fresh) {
                 entry.fresh = false;
@@ -479,8 +479,8 @@ export class WindowManager {
     }
 
     /**
-     * Oltre 'max-windows' finestre, sposta le ultime arrivate nel primo workspace
-     * successivo che ha posto. Contano anche quelle libere per mancanza di spazio.
+     * Beyond 'max-windows' windows, moves the latest arrivals to the first later
+     * workspace with room. Windows floating for lack of space count too.
      */
     _overflow() {
         const groups = new Map(); // workspace -> monitor -> [{win, order}]
@@ -493,12 +493,12 @@ export class WindowManager {
             return monitors.get(monitor);
         };
         for (const [win, entry] of this._entries) {
-            // su un workspace nascosto il primo fotogramma non arriva: aspettarlo
-            // lascerebbe indietro le finestre aperte mentre la vista si sposta
+            // on a hidden workspace the first frame never comes: waiting for it would
+            // leave behind windows opened while the view is moving
             const ready = entry.ready || win.get_workspace()?.active === false;
             const target = this._targetFor(win, entry, ready);
             if (!target?.workspace)
-                continue; // monitor senza workspace propri: non c'è dove spostarla
+                continue; // monitor without its own workspaces: nowhere to move it
             const {workspace, monitor} = target;
             const settled = entry.screen?.workspace === workspace && entry.screen.monitor === monitor;
             group(workspace, monitor).push({win, order: settled ? entry.order : Number.MAX_VALUE});
@@ -521,7 +521,7 @@ export class WindowManager {
                     if (!next && Meta.prefs_get_dynamic_workspaces())
                         next = manager.append_new_workspace(false, time);
                     if (!next)
-                        break; // workspace fissi e tutti pieni: restano qui
+                        break; // fixed workspaces, all full: they stay here
                     group(next, monitor).push(item);
                     item.win.change_workspace(next);
                     if (item.win === focused)
@@ -531,14 +531,14 @@ export class WindowManager {
         }
     }
 
-    /** L'unica finestra del suo schermo, se va centrata invece che affiancata. */
+    /** The only window on its screen, if it should be centered instead of tiled. */
     _isAlone({screen}) {
         return this._settings.get_boolean('center-single') && screen.tree.leaves().length === 1;
     }
 
     /**
-     * Posizione effettiva: di norma quella nella griglia. `leaf.rect` resta
-     * comunque quella della griglia, che serve a inserire la finestra successiva.
+     * Actual position: normally the one in the grid. `leaf.rect` always remains
+     * the grid one, which is needed to insert the next window.
      */
     _rectFor(entry) {
         const {rect} = entry.leaf;
@@ -562,7 +562,7 @@ export class WindowManager {
             for (const {win} of tree.leaves()) {
                 const entry = this._entries.get(win);
                 const rect = this._rectFor(entry);
-                // a schermo intero o massimizzata per scelta: conserva il suo posto
+                // fullscreen or maximized by choice: it keeps its place
                 if (win !== except && !win.fullscreen && !win.is_maximized()) {
                     this._place(win, rect, entry.stale);
                     entry.stale = false;
@@ -575,7 +575,7 @@ export class WindowManager {
         const [known, width, height] = win.get_min_size();
         if (!known)
             return [...entry.observed];
-        // il minimo dichiarato può comprendere le ombre disegnate dall'app
+        // the declared minimum may include shadows drawn by the app
         const min = win.client_rect_to_frame_rect(new Mtk.Rectangle({x: 0, y: 0, width, height}));
         return [Math.max(min.width, entry.observed[0]), Math.max(min.height, entry.observed[1])];
     }
@@ -591,10 +591,10 @@ export class WindowManager {
     }
 
     /**
-     * Molte app non dichiarano una misura minima ma restano più grandi del posto
-     * assegnato. Al primo caso si riprova, al secondo si prende atto della misura.
-     * Altre, appena aperte, ignorano la misura assegnata e restano più piccole:
-     * si riprova al massimo MAX_GROW volte.
+     * Many apps declare no minimum size but stay larger than their assigned slot.
+     * The first time we retry, the second time we accept the actual size.
+     * Others, when just opened, ignore the assigned size and stay smaller:
+     * we retry at most MAX_GROW times.
      */
     _settle() {
         if (this._grab)
@@ -643,14 +643,14 @@ export class WindowManager {
     }
 
     /**
-     * Mutter massimizza da solo le finestre che aprono grandi quasi quanto lo
-     * schermo, e smassimizzandole le rimpicciolisce. L'app lo applica dopo: fino ad
-     * allora si legge la misura vecchia, e se coincide con `rect` va imposta lo stesso.
+     * Mutter maximizes on its own windows that open almost as large as the screen,
+     * and shrinks them when unmaximized. The app applies this later: until then we
+     * read the old size, and even if it matches `rect` it must be set anyway.
      */
     _place(win, rect, force = false) {
         if (!rect)
             return;
-        if (win.get_maximize_flags()) { // es. mezza finestra affiancata da GNOME
+        if (win.get_maximize_flags()) { // e.g. a window half-tiled by GNOME
             win.unmaximize();
             force = true;
         }
@@ -667,7 +667,7 @@ export class WindowManager {
             entry.screen.tree.last = entry.leaf;
     }
 
-    // --- evidenziazione ---
+    // --- highlighting ---
 
     _watchFocused(win) {
         this._focusedIds.forEach(id => this._focused.disconnect(id));
@@ -712,8 +712,8 @@ export class WindowManager {
     }
 
     /**
-     * Lampo rosso sulla finestra il cui comando è stato rifiutato. Non è un'animazione,
-     * così si vede anche con le animazioni di GNOME disattivate.
+     * Red flash on the window whose command was refused. It is not an animation,
+     * so it is visible even with GNOME animations turned off.
      */
     _showFlash() {
         const win = this._refused;
@@ -783,7 +783,7 @@ export class WindowManager {
         this._queueSync();
     }
 
-    /** Adatta le vicine mentre si trascina un bordo, una volta per ciclo. */
+    /** Adapts the neighbors while an edge is dragged, once per main loop cycle. */
     _queueLiveResize() {
         const grab = this._grab;
         if (!grab || grab.liveId)
@@ -797,7 +797,7 @@ export class WindowManager {
         });
     }
 
-    /** Ricalcola le misure partendo sempre da quelle di inizio trascinamento. */
+    /** Recomputes the sizes, always starting from those at the start of the drag. */
     _applyResize(grab, {leaf, screen}) {
         if (!grab.undo)
             return false;
@@ -815,7 +815,7 @@ export class WindowManager {
         return true;
     }
 
-    /** Finestra affiancata sotto il puntatore e lato su cui rilasciare. */
+    /** Tiled window under the pointer and the side to drop on. */
     _dropTarget(dragged) {
         const [x, y] = global.get_pointer();
         for (const entry of this._entries.values()) {
@@ -863,7 +863,7 @@ export class WindowManager {
             swap(entry.leaf, leaf);
         }
         if (fitted && !trees.every(tree => tree.fits())) {
-            undo.forEach(fn => fn()); // non ci starebbero: torna al suo posto
+            undo.forEach(fn => fn()); // they would not fit: it goes back to its place
             this._refuse(entry.leaf.win);
             return;
         }

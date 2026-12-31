@@ -1,5 +1,5 @@
 .boring-tiling-focus {
-    /* spessore e raggio arrivano da wm.js */
+    /* width and radius are set by wm.js */
     border: 6px solid -st-accent-color;
 }
 

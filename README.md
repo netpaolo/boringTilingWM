@@ -140,6 +140,8 @@ needed. If the moved window is the focused one, the view follows it.
 To install from source you also need gettext (for `msgfmt`): run `make install` in the
 project folder, then log out and back in. `make uninstall` removes the extension.
 
+`make pack` builds the `.zip` file to publish.
+
 `make test` runs the tree tests with `gjs`, without starting GNOME Shell.
 
 | File | Contents |

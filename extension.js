@@ -20,7 +20,7 @@ import {WindowManager} from './wm.js';
 
 const MENU_NAME = 'boringTilingWM';
 
-/** Pulsante nelle impostazioni rapide: accende il tiling e apre le preferenze. */
+/** Quick settings button: turns tiling on and off and opens the preferences. */
 const TilingToggle = GObject.registerClass(
 class TilingToggle extends QuickMenuToggle {
     _init(extension, settings) {
@@ -53,12 +53,16 @@ export default class BoringTilingExtension extends Extension {
         this._snap = new SnapBlocker(this._settings);
         this._addKeybindings();
         this._addIndicator();
-        // Resta attiva a schermo bloccato, altrimenti a ogni blocco si perderebbe
-        // la disposizione; nella schermata di blocco nasconde solo i comandi.
+        // on the lock screen only the controls are hidden: see disable()
         this._sessionId = Main.sessionMode.connect('updated', () => this._updateIndicator());
     }
 
     disable() {
+        // The 'unlock-dialog' session mode is needed because the window layout only
+        // lives in memory: without it, every screen lock would call disable() and lose
+        // the arrangement of all open windows. While locked, the panel icon and the
+        // quick settings button are hidden, and the shortcuts do not run because they
+        // are registered for Shell.ActionMode.NORMAL only.
         Main.sessionMode.disconnect(this._sessionId);
         this._actions.forEach(name => Main.wm.removeKeybinding(name));
         this._settings.disconnect(this._enabledId);
@@ -70,7 +74,7 @@ export default class BoringTilingExtension extends Extension {
         this._toggleItem = this._icon = this._indicator = this._snap = this._wm = this._settings = this._actions = null;
     }
 
-    /** GNOME rifiuta di aprirle due volte: se ci sono già, le porta davanti. */
+    /** GNOME refuses to open them twice: if already open, brings them to the front. */
     showPreferences() {
         const open = global.get_window_actors().map(a => a.meta_window).find(w =>
             w.title === this.metadata.name && w.get_wm_class() === 'org.gnome.Shell.Extensions');
@@ -142,7 +146,7 @@ export default class BoringTilingExtension extends Extension {
         this._updateIndicator();
     }
 
-    /** L'icona nella barra compare solo a tiling acceso, come Wi-Fi o Bluetooth. */
+    /** The panel icon only shows while tiling is on, like Wi-Fi or Bluetooth. */
     _updateIndicator() {
         const locked = Main.sessionMode.isLocked;
         this._icon.visible = !locked && this._settings.get_boolean('enabled');

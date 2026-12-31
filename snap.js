@@ -7,9 +7,9 @@ import Meta from 'gi://Meta';
 const KEYS = ['toggle-tiled-left', 'toggle-tiled-right'];
 
 /**
- * Spegne lo snap di GNOME finché il tiling è attivo e poi lo ripristina.
- * `snap-disabled` ricorda che l'abbiamo spento noi: a fine sessione disable()
- * può non essere chiamata, e senza questa nota si perderebbe la scelta dell'utente.
+ * Turns GNOME's snapping off while tiling is on, then restores it.
+ * `snap-disabled` records that we turned it off: disable() may not be called at
+ * the end of the session, and without this note the user's choice would be lost.
  */
 export class SnapBlocker {
     constructor(settings) {

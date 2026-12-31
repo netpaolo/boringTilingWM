@@ -4,10 +4,10 @@
     <key name="enabled" type="b"><default>true</default></key>
     <key name="gap" type="i"><range min="0" max="64"/><default>8</default></key>
     <key name="center-single" type="b"><default>false</default></key>
-    <!-- oltre 'max-windows' finestre, le nuove vanno in un altro workspace -->
+    <!-- beyond 'max-windows' windows, new ones go to another workspace -->
     <key name="overflow" type="b"><default>false</default></key>
     <key name="max-windows" type="i"><range min="1" max="20"/><default>5</default></key>
-    <!-- evidenzia la finestra attiva col colore principale di GNOME -->
+    <!-- highlight the focused window with GNOME's accent color -->
     <key name="border" type="b"><default>true</default></key>
     <key name="floating-apps" type="as">
       <default>[]</default>
@@ -15,7 +15,7 @@
     </key>
     <key name="floating-border" type="b"><default>true</default></key>
     <key name="border-width" type="i"><range min="0" max="16"/><default>6</default></key>
-    <!-- uso interno: lo snap di GNOME è stato spento da noi -->
+    <!-- internal use: GNOME's snapping was turned off by us -->
     <key name="snap-disabled" type="b"><default>false</default></key>
     <key name="focus-left" type="as"><default><![CDATA[['<Control><Super>Left']]]></default></key>
     <key name="focus-right" type="as"><default><![CDATA[['<Control><Super>Right']]]></default></key>

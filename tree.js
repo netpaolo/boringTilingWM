@@ -1,17 +1,17 @@
 // SPDX-FileCopyrightText: 2026 Paolo Raccuglia
 // SPDX-License-Identifier: GPL-3.0-or-later
 
-// Albero di tiling in stile i3. Nessuna dipendenza da GNOME: si prova con `make test`.
+// i3-style tiling tree. No GNOME dependencies: test it with `make test`.
 //
-// Foglia:      {win, min, parent, weight, rect}
-// Contenitore: {children, vertical, parent, weight, size}
-// `weight` è relativo ai fratelli; `size` sono i pixel divisi tra i figli.
+// Leaf:      {win, min, parent, weight, rect}
+// Container: {children, vertical, parent, weight, size}
+// `weight` is relative to siblings; `size` is the pixels shared among the children.
 
-// sotto queste misure una finestra è inutilizzabile, anche se l'app le accetta
+// below these sizes a window is unusable, even if the app accepts them
 const MIN_WIDTH = 320;
 const MIN_HEIGHT = 200;
 
-/** Divide `size` pixel secondo i pesi, senza scendere sotto i minimi. */
+/** Splits `size` pixels by weight, without going below the minimums. */
 function share(size, weights, mins) {
     const totalMin = mins.reduce((a, b) => a + b, 0);
     let exact;
@@ -29,7 +29,7 @@ function share(size, weights, mins) {
             fixed.add(small);
         }
     }
-    // arrotonda ai pixel interi mantenendo la somma
+    // round to whole pixels while preserving the sum
     let sum = 0, done = 0;
     return exact.map(v => {
         sum += v;
@@ -45,7 +45,7 @@ const container = (vertical, children = []) => {
     return node;
 };
 
-/** Scambia di posto due foglie, anche di alberi diversi. */
+/** Swaps two leaves, even across different trees. */
 export function swap(a, b) {
     const [pa, pb] = [a.parent, b.parent];
     const [ia, ib] = [pa.children.indexOf(a), pb.children.indexOf(b)];
@@ -58,9 +58,9 @@ export function swap(a, b) {
 export class Tree {
     constructor(vertical = false) {
         this.root = container(vertical);
-        this.area = null; // spazio disponibile, noto dopo il primo layout()
+        this.area = null; // available space, known after the first layout()
         this.gap = 0;
-        this.last = null; // ultima foglia col focus: a parità di spazio si divide questa
+        this.last = null; // last focused leaf: when sizes are tied, this one is split
     }
 
     leaves(node = this.root) {
@@ -68,9 +68,9 @@ export class Tree {
     }
 
     /**
-     * Aggiunge una finestra dividendo la più grande sul lato più lungo (a parità,
-     * quella attiva); se non ci sta, prova l'altro lato e poi le altre, a scendere.
-     * Restituisce null se non c'è posto senza scendere sotto le misure minime.
+     * Adds a window by splitting the largest one along its longer side (if tied,
+     * the focused one); if it does not fit, tries the other side, then the others
+     * in descending order. Returns null if there is no room above the minimum sizes.
      */
     insert(win, min = [0, 0]) {
         const leaf = {win, min, parent: null, weight: 1, rect: null};
@@ -84,7 +84,7 @@ export class Tree {
         const near = leaves.includes(this.last) ? this.last : leaves.at(-1);
         const surface = l => (l.rect ? l.rect.width * l.rect.height : 0);
         const targets = leaves.filter(l => l !== near).sort((x, y) => surface(y) - surface(x));
-        // tolleranza: finestre uguali possono differire di qualche pixel per l'arrotondamento
+        // tolerance: equal windows may differ by a few pixels due to rounding
         const rank = targets.findIndex(l => surface(l) * 0.99 <= surface(near));
         targets.splice(rank < 0 ? targets.length : rank, 0, near);
         const places = targets.flatMap(target => {
@@ -92,7 +92,7 @@ export class Tree {
             const vertical = rect ? rect.height > rect.width : parent.vertical;
             return [{target, vertical}, {target, vertical: !vertical}];
         });
-        // prima dove basta lo spazio della finestra divisa, poi stringendo le altre
+        // first where the split window has enough room, then by shrinking the others
         for (const place of [...places.filter(p => this._hasRoom(p, leaf)), ...places]) {
             const undo = this.snapshot();
             this.insertBeside(leaf, place.target, place.vertical, true);
@@ -115,7 +115,7 @@ export class Tree {
         return a[along] + b[along] + this.gap <= size[along] && b[1 - along] <= size[1 - along];
     }
 
-    /** Misure minime [larghezza, altezza] di una foglia o di un contenitore. */
+    /** Minimum size [width, height] of a leaf or container. */
     _minOf(node) {
         if (!node.children)
             return [Math.max(MIN_WIDTH, node.min[0]), Math.max(MIN_HEIGHT, node.min[1])];
@@ -127,7 +127,7 @@ export class Tree {
         return result;
     }
 
-    /** Le finestre ci stanno tutte senza sovrapporsi? */
+    /** Do all the windows fit without overlapping? */
     fits() {
         if (!this.area || this.leaves().length < 2)
             return true;
@@ -135,7 +135,7 @@ export class Tree {
         return width <= this.area.width && height <= this.area.height;
     }
 
-    /** Fotografa la struttura; la funzione restituita la ripristina. */
+    /** Takes a snapshot of the structure; the returned function restores it. */
     snapshot() {
         const {root, last} = this;
         const saved = [];
@@ -160,8 +160,8 @@ export class Tree {
     }
 
     /**
-     * Raggruppa la foglia con la vicina, nel verso opposto a quello in cui sono
-     * affiancate. Se è già in un gruppo, la tira fuori.
+     * Groups the leaf with its neighbor, in the direction opposite to the one they
+     * are laid out in. If it is already in a group, takes it out.
      */
     stack(leaf) {
         const {parent} = leaf;
@@ -186,7 +186,7 @@ export class Tree {
         }
     }
 
-    /** Mette la foglia (nuova o già nell'albero) su un lato di `target`. */
+    /** Puts the leaf (new or already in the tree) on one side of `target`. */
     insertBeside(leaf, target, vertical, forward) {
         const from = leaf.parent;
         if (from) {
@@ -211,7 +211,7 @@ export class Tree {
         leaf.parent.vertical = !leaf.parent.vertical;
     }
 
-    /** Sposta la foglia; false se è già al bordo del monitor. */
+    /** Moves the leaf; false if it is already at the edge of the monitor. */
     move(leaf, vertical, forward) {
         let aligned = false;
         for (let child = leaf, p = leaf.parent; p; child = p, p = p.parent) {
@@ -219,7 +219,7 @@ export class Tree {
                 continue;
             const i = p.children.indexOf(child);
             if (child !== leaf) {
-                // esce dal proprio contenitore
+                // leaves its own container
                 const from = leaf.parent;
                 this._detach(leaf);
                 this._attach(leaf, p, forward ? i + 1 : i);
@@ -243,7 +243,7 @@ export class Tree {
         if (aligned || this.leaves().length < 2)
             return false;
 
-        // nessun contenitore ha questo verso: ne crea uno alla radice
+        // no container has this direction: create one at the root
         const from = leaf.parent;
         this._detach(leaf);
         const old = this.root;
@@ -253,20 +253,20 @@ export class Tree {
         return true;
     }
 
-    /** Sposta di `px` il bordo della foglia; false se non può muoversi. */
+    /** Moves the leaf's edge by `px`; false if it cannot move. */
     resizeEdge(leaf, vertical, forward, px) {
         const along = vertical ? 1 : 0;
         for (let child = leaf, p = leaf.parent; p; child = p, p = p.parent) {
             const sibling = p.children[p.children.indexOf(child) + (forward ? 1 : -1)];
             if (p.vertical !== vertical || !sibling || !p.size)
                 continue;
-            // i pesi diventano le misure reali, che possono differire per i minimi
+            // weights become the actual sizes, which may differ because of the minimums
             p.children.forEach(c => (c.weight = c.length));
             const shrink = Math.min(0, this._minOf(child)[along] - child.length);
             const extend = Math.max(0, sibling.length - this._minOf(sibling)[along]);
             const delta = Math.max(shrink, Math.min(extend, px));
             if (!delta)
-                continue; // vicina già al minimo: prova il gruppo più esterno
+                continue; // neighbor already at its minimum: try the outer group
             child.weight += delta;
             sibling.weight -= delta;
             return true;
@@ -274,13 +274,13 @@ export class Tree {
         return false;
     }
 
-    /** Allarga (o alza) la foglia di `px`, dal lato che ha spazio. */
+    /** Widens (or heightens) the leaf by `px`, on the side that has room. */
     resize(leaf, vertical, px) {
         return this.resizeEdge(leaf, vertical, true, px) ||
             this.resizeEdge(leaf, vertical, false, px);
     }
 
-    /** Assegna `rect` a ogni foglia, rispettando finché possibile i minimi. */
+    /** Assigns `rect` to every leaf, respecting the minimums as far as possible. */
     layout(area, gap) {
         this.area = area;
         this.gap = gap;
@@ -318,7 +318,7 @@ export class Tree {
         node.parent = null;
     }
 
-    /** Elimina i contenitori rimasti vuoti o con un solo figlio. */
+    /** Removes containers left empty or with a single child. */
     _cleanup(node) {
         const {parent, children} = node;
         if (parent && children.length < 2) {
@@ -336,7 +336,7 @@ export class Tree {
     }
 }
 
-/** Punto di rilascio su `rect`: un lato {vertical, forward}, o null al centro. */
+/** Drop point on `rect`: a side {vertical, forward}, or null in the center. */
 export function dropSide(rect, x, y) {
     const fx = (x - rect.x) / rect.width, fy = (y - rect.y) / rect.height;
     const side = [

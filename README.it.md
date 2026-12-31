@@ -143,6 +143,8 @@ Per installarla dai sorgenti serve anche gettext (per `msgfmt`): esegui `make in
 nella cartella del progetto, poi esci dalla sessione e rientra. `make uninstall` la
 rimuove.
 
+`make pack` crea il file `.zip` da pubblicare.
+
 `make test` esegue i test dell'albero con `gjs`, senza avviare GNOME Shell.
 
 | File | Contenuto |

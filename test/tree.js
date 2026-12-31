@@ -17,31 +17,31 @@ const make = (...names) => {
 const R = {x: 0, y: 0, width: 1000, height: 600};
 
 let [t, a, b, c] = make('a', 'b', 'c');
-is('inserimento', show(t.root), 'H[a b c]');
+is('insertion', show(t.root), 'H[a b c]');
 t.last = a;
 t.insert('d');
-is('accanto al focus', show(t.root), 'H[a d b c]');
+is('next to the focus', show(t.root), 'H[a d b c]');
 
 [t, a, b] = make('a', 'b');
 c = t.insert('c');
 t.stack(c);
-is('impila', show(t.root), 'H[a V[b c]]');
+is('stack', show(t.root), 'H[a V[b c]]');
 t.stack(c);
-is('separa', show(t.root), 'H[a b c]');
+is('unstack', show(t.root), 'H[a b c]');
 t.stack(c);
-is('sinistra entra/esce', [t.move(c, false, false), show(t.root)], [true, 'H[a c b]']);
-is('bordo', t.move(b, false, true), false);
-is('nuova radice', [t.move(b, true, true), show(t.root)], [true, 'V[H[a c] b]']);
-is('entra nel contenitore', [t.move(b, true, false), show(t.root)], [true, 'H[a c b]']);
+is('left enters/leaves', [t.move(c, false, false), show(t.root)], [true, 'H[a c b]']);
+is('edge', t.move(b, false, true), false);
+is('new root', [t.move(b, true, true), show(t.root)], [true, 'V[H[a c] b]']);
+is('enters the container', [t.move(b, true, false), show(t.root)], [true, 'H[a c b]']);
 
 [t, a, b] = make('a', 'b');
 c = t.insert('c');
 t.insertBeside(c, b, true, true);
 t.remove(a);
-is('la radice assorbe', show(t.root), 'V[b c]');
+is('the root absorbs', show(t.root), 'V[b c]');
 t.remove(b);
 t.remove(c);
-is('vuoto', t.leaves().length, 0);
+is('empty', t.leaves().length, 0);
 
 [t, a, b] = make('a', 'b');
 t.layout(R, 10);
@@ -51,17 +51,17 @@ t.layout(R, 10);
 is('resize', [a.rect.width, b.rect.width], [594, 396]);
 t.resize(b, false, 5000);
 t.layout(R, 10);
-is('dimensione minima', a.rect.width, 320);
-is('resize senza vicini', t.resizeEdge(a, true, true, 50), false);
+is('minimum size', a.rect.width, 320);
+is('resize without neighbors', t.resizeEdge(a, true, true, 50), false);
 swap(a, b);
-is('scambio', show(t.root), 'H[b a]');
+is('swap', show(t.root), 'H[b a]');
 
 [t, a, b, c] = make('a', 'b', 'c');
 t.insertBeside(a, c, true, false);
-is('rilascio sopra', show(t.root), 'H[b V[a c]]');
+is('drop above', show(t.root), 'H[b V[a c]]');
 t.insertBeside(b, c, false, true);
-is('rilascio a destra', show(t.root), 'V[a H[c b]]');
-is('lato', [dropSide(R, 50, 300), dropSide(R, 500, 590), dropSide(R, 500, 300)],
+is('drop on the right', show(t.root), 'V[a H[c b]]');
+is('side', [dropSide(R, 50, 300), dropSide(R, 500, 590), dropSide(R, 500, 300)],
     [{vertical: false, forward: false}, {vertical: true, forward: true}, null]);
 
 t = new Tree();
@@ -69,30 +69,30 @@ for (const n of ['a', 'b', 'c', 'd', 'e']) {
     t.insert(n);
     t.layout({x: 0, y: 0, width: 1600, height: 900}, 8);
 }
-is('divide la più grande sul lato lungo', show(t.root), 'H[V[a H[d e]] V[b c]]');
+is('splits the largest along its longer side', show(t.root), 'H[V[a H[d e]] V[b c]]');
 t.last = t.leaves()[1];
 t.insert('f');
-is('ignora la finestra attiva se è piccola', show(t.root), 'H[V[H[a f] H[d e]] V[b c]]');
+is('ignores the focused window if it is small', show(t.root), 'H[V[H[a f] H[d e]] V[b c]]');
 
 [t, a, b] = make('a', 'b');
 t.layout({x: 0, y: 0, width: 1601, height: 900}, 8);
 t.last = a.rect.width < b.rect.width ? a : b;
 const active = t.last.win;
 t.insert('c');
-is('a parità di spazio divide la finestra attiva', show(t.root),
+is('splits the focused window when sizes are tied', show(t.root),
     active === 'a' ? 'H[V[a c] b]' : 'H[a V[b c]]');
 
-// larghezza e altezza indipendenti: H[a V[b c]]
+// independent width and height: H[a V[b c]]
 [t, a, b] = make('a', 'b');
 c = t.insert('c');
 t.stack(c);
 t.layout(R, 10);
 const size = l => [l.rect.width, l.rect.height];
-is('più larga', [t.resize(c, false, 50), (t.layout(R, 10), size(c))], [true, [545, 295]]);
-is('più alta', [t.resize(c, true, 50), (t.layout(R, 10), size(c))], [true, [545, 345]]);
-is('altezza senza vicine', t.resize(a, true, 50), false);
+is('wider', [t.resize(c, false, 50), (t.layout(R, 10), size(c))], [true, [545, 295]]);
+is('taller', [t.resize(c, true, 50), (t.layout(R, 10), size(c))], [true, [545, 345]]);
+is('height without neighbors', t.resize(a, true, 50), false);
 
-// minimi: nessuna finestra sotto misura, e chi non ci sta viene rifiutato
+// minimums: no window below its size, and those that do not fit are refused
 t = new Tree();
 const A = {x: 0, y: 0, width: 1584, height: 852};
 let placed = 0, small = 0;
@@ -103,14 +103,14 @@ for (let i = 0; i < 20; i++) {
     t.layout(A, 8);
     small += t.leaves().filter(l => l.rect.width < l.min[0] - 1 || l.rect.height < l.min[1] - 1).length;
 }
-is('minimi rispettati', [small, placed >= 6, placed < 20], [0, true, true]);
+is('minimums respected', [small, placed >= 6, placed < 20], [0, true, true]);
 const before = show(t.root), undo = t.snapshot();
 t.move(t.leaves()[0], true, true);
 t.stack(t.leaves()[2]);
 undo();
-is('annulla', show(t.root), before);
+is('undo', show(t.root), before);
 
-// operazioni casuali: la struttura resta coerente e senza sovrapposizioni
+// random operations: the structure stays consistent and without overlaps
 const rnd = n => Math.floor(Math.random() * n);
 let bad = 0;
 for (let run = 0; run < 300; run++) {
@@ -142,6 +142,6 @@ for (let run = 0; run < 300; run++) {
             bad++;
     }
 }
-is('operazioni casuali', bad, 0);
+is('random operations', bad, 0);
 if (failed)
-    throw new Error(`${failed} test falliti`);
+    throw new Error(`${failed} tests failed`);

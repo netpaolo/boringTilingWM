@@ -9,7 +9,7 @@ import {ExtensionPreferences, gettext as _} from 'resource:///org/gnome/Shell/Ex
 
 import {AUTHOR, LICENSE, MOTTO} from './about.js';
 
-// segna il testo per la traduzione, che avviene quando viene mostrato
+// marks the text for translation, which happens when it is shown
 const N_ = text => text;
 
 const SHORTCUTS = {
@@ -106,7 +106,7 @@ export default class BoringTilingPreferences extends ExtensionPreferences {
             keys.add(this._shortcutRow(window, settings, key, _(title)));
     }
 
-    /** App tenute fuori dalla griglia, con un pulsante per rimettercele. */
+    /** Apps kept out of the grid, with a button to put them back. */
     _floatingApps(settings) {
         const group = new Adw.PreferencesGroup({
             title: _('Floating apps'),
@@ -119,7 +119,7 @@ export default class BoringTilingPreferences extends ExtensionPreferences {
             const installed = ids.length ? Gio.AppInfo.get_all() : [];
             group.visible = ids.length > 0;
             rows = ids.map(id => {
-                // può essere l'id dell'app o la classe della finestra; se è disinstallata resta l'id
+                // may be the app id or the window class; if uninstalled, the id is shown
                 const app = installed.find(a => a.get_id() === `${id}.desktop`) ??
                     installed.find(a => a.get_startup_wm_class() === id) ??
                     installed.find(a => a.get_id()?.toLowerCase() === `${id}.desktop`.toLowerCase());
@@ -176,7 +176,7 @@ export default class BoringTilingPreferences extends ExtensionPreferences {
         dialog.present(window);
     }
 
-    /** L'altra azione che usa già questa combinazione, se c'è. */
+    /** The other action already using this combination, if any. */
     _usedBy(settings, key, value, mods) {
         return Object.keys(SHORTCUTS).find(other => other !== key &&
             settings.get_strv(other).some(accel => {
@@ -217,13 +217,13 @@ export default class BoringTilingPreferences extends ExtensionPreferences {
                 settings.set_strv(key, []);
                 dialog.close();
             } else {
-                // il tasto senza modificatori: Shift+1 resta "1", non "!"
+                // the key without modifiers: Shift+1 stays "1", not "!"
                 const [ok, plain] = Gdk.Display.get_default().translate_key(keycode, 0, 0);
                 const value = Gdk.keyval_to_lower(ok ? plain : keyval);
                 if (mods & ~Gdk.ModifierType.SHIFT_MASK && Gtk.accelerator_valid(value, mods)) {
                     const other = this._usedBy(settings, key, value, mods);
                     if (other) {
-                        // resta aperta: si può premere subito un'altra combinazione
+                        // stay open: another combination can be pressed right away
                         dialog.body = _('%s is already used by “%s”.\nPress another one, or Esc to cancel.')
                             .replace('%s', () => Gtk.accelerator_get_label(value, mods))
                             .replace('%s', () => _(SHORTCUTS[other]));
@@ -237,7 +237,7 @@ export default class BoringTilingPreferences extends ExtensionPreferences {
         });
         dialog.add_controller(controller);
 
-        // lascia arrivare qui anche le combinazioni già prese dalla shell
+        // let combinations already taken by the shell get here too
         const surface = window.get_surface();
         surface.inhibit_system_shortcuts(null);
         dialog.connect('closed', () => surface.restore_system_shortcuts());
