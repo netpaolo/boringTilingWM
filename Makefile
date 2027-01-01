@@ -5,7 +5,7 @@ SCHEMA = schemas/org.gnome.shell.extensions.boring-tiling-wm.gschema.xml
 EXTRA = about.js wm.js highlight.js tree.js snap.js icon.png LICENSE
 FILES = metadata.json extension.js prefs.js stylesheet.css $(EXTRA) schemas locale
 
-.PHONY: install uninstall pack test locale po
+.PHONY: install uninstall pack test test-shell locale po
 
 install: locale
 	glib-compile-schemas --strict schemas
@@ -24,6 +24,10 @@ pack:
 
 test:
 	gjs -m test/tree.js
+
+# try the extension in separate GNOME Shells, without a screen
+test-shell:
+	test/shell/run.sh
 
 # compile the translations
 locale:

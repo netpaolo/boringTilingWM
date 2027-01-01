@@ -4,8 +4,6 @@
     <key name="enabled" type="b"><default>true</default></key>
     <key name="gap" type="i"><range min="0" max="64"/><default>8</default></key>
     <key name="center-single" type="b"><default>false</default></key>
-    <!-- maximized and fullscreen windows get their own workspace -->
-    <key name="isolate-big" type="b"><default>true</default></key>
     <!-- highlight the focused window with GNOME's accent color -->
     <key name="border" type="b"><default>true</default></key>
     <key name="floating-apps" type="as">

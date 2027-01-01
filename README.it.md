@@ -18,6 +18,7 @@ da sole, senza sovrapporsi.
 - [Scorciatoie](#scorciatoie)
 - [Mouse](#mouse)
 - [Finestre flottanti](#finestre-flottanti)
+- [Finestre massimizzate e a schermo intero](#finestre-massimizzate-e-a-schermo-intero)
 - [Preferenze](#preferenze)
 - [Sviluppo](#sviluppo)
 
@@ -108,6 +109,18 @@ Su dialoghi e finestre a dimensione fissa vale solo per quella finestra.
 Dialoghi, finestre a dimensione fissa e finestre "sempre in primo piano" restano
 libere da sole.
 
+## Finestre massimizzate e a schermo intero
+
+Restano nel loro desktop e coprono le altre, conservando il posto nella griglia: quando le
+ripristini sono di nuovo dov'erano. Le flottanti restano sopra una finestra massimizzata, ma
+non sopra una a schermo intero.
+
+- Se apri, sposti o riapri da minimizzata una finestra dove ce n'è una massimizzata,
+  quest'ultima smette di esserlo e le due si affiancano. Non se la finestra che arriva è
+  flottante. Una finestra a schermo intero si affianca solo quando ne esce.
+- Se sposti una finestra massimizzata, o la riapri da minimizzata, dove ce ne sono altre
+  affiancate, si affianca a loro.
+
 ## Preferenze
 
 Il pulsante "Tiling" nelle impostazioni rapide accende e spegne il tiling; la freccia
@@ -132,21 +145,6 @@ e ridimensionare liberamente. Se era affiancata, tiene la dimensione che aveva n
 
 ![Una sola finestra al centro dello schermo](screenshots/singola.png)
 
-### Finestre massimizzate in un desktop proprio
-
-Attiva di base. Quando massimizzi una finestra o la metti a schermo intero, passa a un
-nuovo desktop subito dopo quello attuale. Quando la ripristini, resta lì.
-
-- Se apri, sposti o riapri da minimizzata una finestra dove ce n'è una massimizzata, quest'ultima smette di
-  esserlo: resta nello stesso desktop e le due si affiancano. Succede anche con l'opzione
-  spenta, ma non se la finestra che arriva è flottante. Una finestra a schermo intero si
-  affianca solo quando ne esce.
-- Se sposti una finestra massimizzata, o la riapri da minimizzata, dove ce ne sono altre affiancate, si affianca a loro.
-- Resta dov'è se è già sola sul suo monitor, o se si apre già massimizzata o a schermo
-  intero.
-- Non vale sui monitor secondari se GNOME usa i desktop solo sul primario.
-- Con un numero fisso di desktop ne usa uno vuoto; se non ce ne sono, resta dov'è.
-
 ## Sviluppo
 
 Per installarla dai sorgenti serve anche gettext (per `msgfmt`): esegui `make install`
@@ -156,6 +154,10 @@ rimuove.
 `make pack` crea il file `.zip` da pubblicare.
 
 `make test` esegue i test dell'albero con `gjs`, senza avviare GNOME Shell.
+
+`make test-shell` prova l'estensione in GNOME Shell separate e senza schermo, con uno e due
+monitor: apre finestre, le massimizza, le trascina e controlla dove finiscono. Non tocca la
+tua sessione.
 
 | File | Contenuto |
 |---|---|
@@ -167,6 +169,7 @@ rimuove.
 | `prefs.js` | preferenze |
 | `about.js` | testi della finestra About |
 | `stylesheet.css` | stile del bordo, dell'anteprima di trascinamento e del lampo rosso |
+| `test/` | test dell'albero e, in `test/shell/`, dentro GNOME Shell |
 | `po/` | traduzioni |
 | `schemas/` | impostazioni e valori predefiniti |
 | `metadata.json` | dati dell'estensione; il numero di versione è in `version-name` |

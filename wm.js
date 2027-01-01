@@ -63,7 +63,6 @@ export class WindowManager {
             [settings, 'changed::enabled', sync],
             [settings, 'changed::gap', sync],
             [settings, 'changed::center-single', sync],
-            [settings, 'changed::isolate-big', sync],
             [settings, 'changed::floating-apps', sync],
         ].map(([obj, name, fn]) => [obj, obj.connect(name, fn)]);
 
@@ -223,8 +222,7 @@ export class WindowManager {
             ready, // false until the window has drawn something
             fresh: true, // the first insertion removes maximization
             raised: false, // kept above the others by us
-            big: null, // was it maximized or fullscreen at the last _sync()? null = never seen
-            enlarged: false, // became big just now, until _settle()
+            enlarged: false, // just maximized by dropping it at the top edge, until _settle()
             floating: null, // choice for this window only; null = same as its app
             ids: [],
         };
@@ -333,8 +331,18 @@ export class WindowManager {
     _isFloating(win, entry) {
         if (!this._enabled || !entry.ready || win.window_type !== Meta.WindowType.NORMAL)
             return false;
+        if (this._isUnderFullscreen(win))
+            return false;
         return entry.homeless || (this._isDetached(win, entry) &&
             (entry.floating === true || !this._isSpecial(win, entry)));
+    }
+
+    /** Is there a fullscreen window on the same screen? It must not be covered. */
+    _isUnderFullscreen(win) {
+        const workspace = win.get_workspace();
+        return [...this._entries.keys()].some(other => other !== win && other.fullscreen &&
+            !other.minimized && other.get_monitor() === win.get_monitor() &&
+            workspace && other.located_on_workspace(workspace));
     }
 
     /** Where the window should be tiled, or null if it must float. */
@@ -383,7 +391,6 @@ export class WindowManager {
             if (entry.heading === win.get_monitor())
                 entry.heading = null;
         }
-        this._trackBig();
 
         // 1. remove the windows that no longer belong where they are
         const waiting = [];
@@ -465,59 +472,6 @@ export class WindowManager {
     }
 
     /**
-     * A window that becomes maximized or fullscreen gets a workspace of its own,
-     * and stays there when it shrinks. One that opens that way stays where it is.
-     */
-    _trackBig() {
-        for (const [win, entry] of this._entries) {
-            if (!entry.ready)
-                continue;
-            const big = isBig(win);
-            const was = entry.big;
-            entry.big = big;
-            if (was === null || big === was)
-                continue;
-            entry.enlarged = big;
-            if (big && this._enabled && this._settings.get_boolean('isolate-big'))
-                this._isolate(win);
-        }
-    }
-
-    _isolate(win) {
-        const from = win.get_workspace();
-        if (!from || win.is_on_all_workspaces() || win.window_type !== Meta.WindowType.NORMAL ||
-            win.get_transient_for() || win.is_skip_taskbar())
-            return;
-        const monitor = win.get_monitor();
-        const crowded = [...this._entries.keys()].some(other => other !== win &&
-            other.window_type === Meta.WindowType.NORMAL && !other.minimized &&
-            !other.is_on_all_workspaces() && other.get_workspace() === from &&
-            other.get_monitor() === monitor);
-        if (!crowded)
-            return; // it already has the workspace to itself
-
-        const manager = global.workspace_manager;
-        const time = global.display.get_current_time_roundtrip();
-        const all = Array.from({length: manager.n_workspaces}, (_, i) => manager.get_workspace_by_index(i));
-        let to;
-        if (Meta.prefs_get_dynamic_workspaces()) {
-            // the shell keeps an empty one at the end, and adds another when it is used
-            to = this._isEmpty(all.at(-1)) ? all.at(-1) : manager.append_new_workspace(false, time);
-        } else {
-            to = [...all.slice(from.index() + 1), ...all].find(ws => this._isEmpty(ws));
-        }
-        if (!to)
-            return; // fixed workspaces, none empty: it stays here
-
-        const focused = win === global.display.focus_window;
-        win.change_workspace(to);
-        if (focused)
-            to.activate_with_focus(win, time); // the view follows it
-        if (Meta.prefs_get_dynamic_workspaces())
-            manager.reorder_workspace(to, from.index() + 1);
-    }
-
-    /**
      * A window just opened or moved next to a maximized one, which would cover it or be covered:
      * the maximized one shrinks. If it is also fullscreen it stays so, and is tiled on leaving.
      */
@@ -545,10 +499,6 @@ export class WindowManager {
         this._entries.get(win).heading = monitor;
         win.move_resize_frame(true, area.x, area.y,
             Math.min(width, area.width), Math.min(height, area.height));
-    }
-
-    _isEmpty(workspace) {
-        return !workspace.list_windows().some(w => !w.is_on_all_workspaces());
     }
 
     /** The only window on its screen, if it should be centered instead of tiled. */
@@ -731,6 +681,7 @@ export class WindowManager {
         if (entry && top) {
             if (grab.win.get_monitor() !== top.monitor)
                 grab.win.move_to_monitor(top.monitor);
+            entry.enlarged = true;
             grab.win.maximize();
         } else if (entry?.leaf) {
             const {screen} = entry;

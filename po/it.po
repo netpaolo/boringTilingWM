@@ -93,12 +93,6 @@ msgstr "Centra la finestra singola"
 msgid "A lone window stays centered and is not resized"
 msgstr "Se è sola resta al centro, senza essere ridimensionata"
 
-msgid "Maximized windows in their own workspace"
-msgstr "Finestre massimizzate in un desktop proprio"
-
-msgid "Also fullscreen ones. They stay there when restored"
-msgstr "Anche quelle a schermo intero. Ripristinate, restano lì"
-
 msgid "Highlight the focused window"
 msgstr "Evidenzia la finestra attiva"
 

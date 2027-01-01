@@ -18,6 +18,7 @@ themselves, without overlapping.
 - [Shortcuts](#shortcuts)
 - [Mouse](#mouse)
 - [Floating windows](#floating-windows)
+- [Maximized and fullscreen windows](#maximized-and-fullscreen-windows)
 - [Preferences](#preferences)
 - [Development](#development)
 
@@ -107,6 +108,18 @@ On dialogs and fixed-size windows it only applies to that window.
 
 Dialogs, fixed-size windows and "always on top" windows stay free on their own.
 
+## Maximized and fullscreen windows
+
+They stay in their workspace and cover the others, keeping their place in the grid: when you
+restore them they are back where they were. Floating windows stay above a maximized window,
+but not above a fullscreen one.
+
+- If you open, move or restore from minimized a window next to a maximized one, the latter is
+  no longer maximized and the two are tiled. Not if the window that arrives floats. A
+  fullscreen window is tiled only when it leaves fullscreen.
+- If you move a maximized window, or restore it from minimized, where there are other tiled
+  ones, it is tiled with them.
+
 ## Preferences
 
 The "Tiling" button in the quick settings turns tiling on and off; the arrow next to it
@@ -130,22 +143,6 @@ resized freely. If it was tiled, it keeps the size it had in the grid.
 
 ![A single window in the center of the screen](screenshots/en/singola.png)
 
-### Maximized windows in their own workspace
-
-On by default. When you maximize a window or make it fullscreen, it moves to a new
-workspace right after the current one. When you restore it, it stays there.
-
-- If you open, move or restore from minimized a window next to a maximized one, the latter is no longer maximized:
-  it stays in the same workspace and the two are tiled. This happens even with the option
-  off, but not if the window that arrives floats. A fullscreen window is tiled only when
-  it leaves fullscreen.
-- If you move a maximized window, or restore it from minimized, where there are other tiled ones, it is tiled with them.
-- It stays where it is if it is already alone on its monitor, or if it opens maximized
-  or fullscreen.
-- It does not apply to secondary monitors if GNOME uses workspaces on the primary only.
-- With a fixed number of workspaces it uses an empty one; if there is none, it stays
-  where it is.
-
 ## Development
 
 To install from source you also need gettext (for `msgfmt`): run `make install` in the
@@ -154,6 +151,10 @@ project folder, then log out and back in. `make uninstall` removes the extension
 `make pack` builds the `.zip` file to publish.
 
 `make test` runs the tree tests with `gjs`, without starting GNOME Shell.
+
+`make test-shell` tries the extension in separate GNOME Shells without a screen, with one and
+two monitors: it opens windows, maximizes them, drags them and checks where they end up. It
+does not touch your session.
 
 | File | Contents |
 |---|---|
@@ -165,6 +166,7 @@ project folder, then log out and back in. `make uninstall` removes the extension
 | `prefs.js` | preferences |
 | `about.js` | text of the About window |
 | `stylesheet.css` | style of the border, the drag preview and the red flash |
+| `test/` | tests of the tree and, in `test/shell/`, in GNOME Shell |
 | `po/` | translations |
 | `schemas/` | settings and default values |
 | `metadata.json` | extension data; the version number is in `version-name` |

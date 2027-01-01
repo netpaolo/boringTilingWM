@@ -99,12 +99,6 @@ msgstr ""
 msgid "A lone window stays centered and is not resized"
 msgstr ""
 
-msgid "Maximized windows in their own workspace"
-msgstr ""
-
-msgid "Also fullscreen ones. They stay there when restored"
-msgstr ""
-
 msgid "Highlight the focused window"
 msgstr ""
 
