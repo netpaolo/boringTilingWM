@@ -55,6 +55,7 @@ export class WindowManager {
         global.window_group.add_child(this._flash);
         this._flashId = 0;
         this._refused = null; // window to flash at the next _sync()
+        this._vacated = null; // origin of a window closed in its own workspace
         this._focused = null; // highlighted window
         this._focusedIds = [];
 
@@ -244,7 +245,9 @@ export class WindowManager {
             raised: false, // kept above the others by us
             big: null, // was it maximized or fullscreen at the last _sync()? null = never seen
             enlarged: false, // became big just now: it may still have to reach its monitor
-            origin: null, // where it was before getting its own workspace: {from, to, restore}
+            origin: null, // where it was before getting its own workspace: {from, to, monitor, restore}
+            postponed: false, // must be unmaximized once it is no longer fullscreen
+            released: null, // where it should be after floating from maximized, until _settle()
             floating: null, // choice for this window only; null = same as its app
             ids: [],
         };
@@ -274,6 +277,7 @@ export class WindowManager {
         if (!entry)
             return;
         this._entries.delete(win);
+        this._vacated = entry.origin ?? this._vacated;
         entry.ids.forEach(([obj, id]) => obj.disconnect(id));
         this._drop(entry);
         if (this._grab?.win === win) {
@@ -307,6 +311,8 @@ export class WindowManager {
             saved.x = area.x + Math.max(0, Math.round((area.width - saved.width) / 2));
             saved.y = area.y + Math.max(0, Math.round((area.height - saved.height) / 2));
         }
+        if (win.get_maximize_flags())
+            entry.released = saved; // the app may ignore the size while it unmaximizes
         this._place(win, saved);
     }
 
@@ -425,6 +431,7 @@ export class WindowManager {
                 entry.heading = null;
         }
         this._trackBig();
+        this._leaveVacated();
         if (this._enabled && this._settings.get_boolean('overflow'))
             this._overflow();
 
@@ -485,14 +492,22 @@ export class WindowManager {
         for (const [win, entry] of this._entries) {
             const {place} = entry;
             const now = entry.screen ?? this._targetFor(win, entry);
-            if (!now)
+            if (!now) {
+                if (win.minimized)
+                    entry.place = null; // when restored it counts as just arrived
                 continue;
+            }
             entry.place = {workspace: now.workspace, monitor: now.monitor};
             if (entry.leaf && (place?.workspace !== now.workspace || place.monitor !== now.monitor)) {
                 // maximized on arrival (dropped at the top edge of another monitor): it was asked for
                 if (!entry.enlarged && entry.screen.tree.leaves().length > 1)
                     this._shrink(win, entry);
                 this._makeRoom(win, now);
+            }
+            if (entry.postponed && !win.fullscreen) {
+                entry.postponed = false;
+                if (entry.leaf && entry.screen.tree.leaves().length > 1)
+                    this._shrink(win, entry);
             }
         }
         for (const [win, entry] of this._entries)
@@ -545,13 +560,12 @@ export class WindowManager {
         const manager = global.workspace_manager;
         const time = global.display.get_current_time_roundtrip();
         const all = Array.from({length: manager.n_workspaces}, (_, i) => manager.get_workspace_by_index(i));
-        const isEmpty = ws => !ws.list_windows().some(w => !w.is_on_all_workspaces());
         let to;
         if (Meta.prefs_get_dynamic_workspaces()) {
             // the shell keeps an empty one at the end, and adds another when it is used
-            to = isEmpty(all.at(-1)) ? all.at(-1) : manager.append_new_workspace(false, time);
+            to = this._isEmpty(all.at(-1)) ? all.at(-1) : manager.append_new_workspace(false, time);
         } else {
-            to = [...all.slice(from.index() + 1), ...all].find(isEmpty);
+            to = [...all.slice(from.index() + 1), ...all].find(ws => this._isEmpty(ws));
         }
         if (!to)
             return; // fixed workspaces, none empty: it stays here
@@ -560,12 +574,13 @@ export class WindowManager {
         this._changeWorkspace(win, to, time);
         if (Meta.prefs_get_dynamic_workspaces())
             manager.reorder_workspace(to, from.index() + 1);
-        entry.origin = {from, to, restore};
+        entry.origin = {from, to, monitor, restore};
     }
 
     /**
      * A window just opened or moved next to a maximized one, which would cover it or be covered:
-     * the maximized one shrinks and stays here. Fullscreen ones are left alone.
+     * the maximized one shrinks and stays here. Fullscreen ones are left alone until they
+     * leave fullscreen.
      */
     _makeRoom(arrived, {workspace, monitor}) {
         for (const [win, entry] of this._entries) {
@@ -579,8 +594,12 @@ export class WindowManager {
 
     /** Unmaximizes the window without sending it back to where it was before. */
     _shrink(win, entry) {
-        if (!win.is_maximized() || win.fullscreen)
+        if (!win.is_maximized())
             return;
+        if (win.fullscreen) {
+            entry.postponed = true;
+            return;
+        }
         entry.origin = null; // or _bringBack() would move it away
         win.unmaximize();
         entry.stale = true;
@@ -591,12 +610,22 @@ export class WindowManager {
         entry.origin = null;
         // moved elsewhere by the user, or its old workspace is gone: it stays here
         if (!origin || !this._enabled || win.is_on_all_workspaces() ||
-            win.get_workspace() !== origin.to || !this._exists(origin.from))
+            win.get_workspace() !== origin.to || win.get_monitor() !== origin.monitor ||
+            !this._exists(origin.from))
             return;
         this._drop(entry);
         this._changeWorkspace(win, origin.from, global.display.get_current_time_roundtrip());
         if (!win.minimized)
             origin.restore?.();
+    }
+
+    /** A window was closed in the workspace it had been given: the view goes back. */
+    _leaveVacated() {
+        const origin = this._vacated;
+        this._vacated = null;
+        if (origin && this._enabled && this._exists(origin.to) && origin.to.active &&
+            this._isEmpty(origin.to) && this._exists(origin.from))
+            origin.from.activate(global.display.get_current_time_roundtrip());
     }
 
     /**
@@ -614,6 +643,10 @@ export class WindowManager {
         this._entries.get(win).heading = monitor;
         win.move_resize_frame(true, area.x, area.y,
             Math.min(width, area.width), Math.min(height, area.height));
+    }
+
+    _isEmpty(workspace) {
+        return !workspace.list_windows().some(w => !w.is_on_all_workspaces());
     }
 
     _exists(workspace) {
@@ -687,6 +720,9 @@ export class WindowManager {
         const max = this._settings.get_int('max-windows');
         // workspaces given to a maximized window: nothing else goes there
         const reserved = new Set([...this._entries.values()].map(e => e.origin?.to));
+        // nor where a window is maximized or fullscreen: it would have to shrink
+        const hasBig = wins => wins.some(({win}) => !this._entries.get(win).fresh &&
+            (win.fullscreen || win.is_maximized()));
         const manager = global.workspace_manager;
         const time = global.display.get_current_time_roundtrip();
         for (const [workspace, monitors] of [...groups]) {
@@ -696,7 +732,8 @@ export class WindowManager {
                     let next = null;
                     for (let i = workspace.index() + 1; i < manager.n_workspaces && !next; i++) {
                         const other = manager.get_workspace_by_index(i);
-                        if (!reserved.has(other) && group(other, monitor).length < max)
+                        const there = group(other, monitor);
+                        if (!reserved.has(other) && there.length < max && !hasBig(there))
                             next = other;
                     }
                     if (!next && Meta.prefs_get_dynamic_workspaces())
@@ -782,7 +819,13 @@ export class WindowManager {
             return;
         let retry = false, learned = false;
         for (const [win, entry] of this._entries) {
+            if (entry.enlarged && entry.origin)
+                entry.origin.monitor = win.get_monitor(); // now it has reached it
             entry.enlarged = false;
+            const {released} = entry;
+            entry.released = null;
+            if (released && !entry.leaf && !win.minimized && !win.fullscreen && !win.get_maximize_flags())
+                this._place(win, released);
             if (entry.heading !== null) {
                 entry.heading = null; // it never got there: tile it where it is
                 learned = true;
@@ -936,6 +979,7 @@ export class WindowManager {
         // floating windows matter only when dragged: they can be maximized at the top edge
         if (!this._enabled || !entry || !(entry.leaf || moving))
             return;
+        entry.released = null; // the user decides where it goes
         this._releaseGrab();
         const mouse = moving && op !== Meta.GrabOp.KEYBOARD_MOVING;
         this._grab = {
