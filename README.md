@@ -52,8 +52,10 @@ the new one goes wherever else it fits. If the screen is full it stays free, abo
 grid, and tiles itself as soon as space opens up.
 
 While tiling is on, GNOME's snapping (dragging to the side edges and
-`Super+Left/Right`) is off; dragging to the top edge still maximizes. Turning off tiling or the extension restores it, and windows
-also return to the position they had before being tiled.
+`Super+Left/Right`) is off; dragging to the top edge still maximizes. Turning off tiling or the extension restores it.
+
+The extension does not remember window sizes: a window that leaves the grid, or that is there
+when tiling is turned off, stays as it is, and from then on GNOME handles it.
 
 ## Shortcuts
 
@@ -121,33 +123,21 @@ turn off. Floating windows can go without it. The width is adjustable: 0 hides i
 
 ### Center a single window
 
-A window alone in its workspace stays centered at its own size, and can be moved and
-resized freely.
+A window alone in its workspace stays centered without being resized, and can be moved and
+resized freely. If it was tiled, it keeps the size it had in the grid.
 
 ![A single window in the center of the screen](screenshots/en/singola.png)
-
-### Limit windows per workspace
-
-You choose the maximum, 5 by default. Windows beyond it move to the first later workspace with room, creating one if
-needed. If the moved window is the focused one, the view follows it.
-
-- The count is separate for each monitor and excludes floating windows, dialogs and
-  minimized windows.
-- It does not apply to secondary monitors if GNOME uses workspaces on the primary only.
-- With a fixed number of workspaces, if they are all full the window stays where it is.
 
 ### Maximized windows in their own workspace
 
 On by default. When you maximize a window or make it fullscreen, it moves to a new
-workspace right after the current one. When you restore it, it goes back to its place;
-if you close it, the view goes back to the workspace it came from.
+workspace right after the current one. When you restore it, it stays there.
 
 - If you open, move or restore from minimized a window next to a maximized one, the latter is no longer maximized:
   it stays in the same workspace and the two are tiled. This happens even with the option
   off, but not if the window that arrives floats. A fullscreen window is tiled only when
   it leaves fullscreen.
 - If you move a maximized window, or restore it from minimized, where there are other tiled ones, it is tiled with them.
-- If you move it to another workspace or monitor, it stays there when you restore it.
 - It stays where it is if it is already alone on its monitor, or if it opens maximized
   or fullscreen.
 - It does not apply to secondary monitors if GNOME uses workspaces on the primary only.
@@ -167,6 +157,7 @@ project folder, then log out and back in. `make uninstall` removes the extension
 |---|---|
 | `tree.js` | tree and geometry, with no GNOME dependencies |
 | `wm.js` | connects the tree to the windows |
+| `highlight.js` | border around the focused window and refusal flash |
 | `snap.js` | turns GNOME's snapping off and restores it |
 | `extension.js` | shortcuts and quick settings button |
 | `prefs.js` | preferences |

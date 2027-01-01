@@ -4,9 +4,6 @@
     <key name="enabled" type="b"><default>true</default></key>
     <key name="gap" type="i"><range min="0" max="64"/><default>8</default></key>
     <key name="center-single" type="b"><default>false</default></key>
-    <!-- beyond 'max-windows' windows, new ones go to another workspace -->
-    <key name="overflow" type="b"><default>false</default></key>
-    <key name="max-windows" type="i"><range min="1" max="20"/><default>5</default></key>
     <!-- maximized and fullscreen windows get their own workspace -->
     <key name="isolate-big" type="b"><default>true</default></key>
     <!-- highlight the focused window with GNOME's accent color -->

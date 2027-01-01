@@ -96,22 +96,13 @@ msgstr ""
 msgid "Center a single window"
 msgstr ""
 
-msgid "A lone window stays centered at its own size"
-msgstr ""
-
-msgid "Limit windows per workspace"
-msgstr ""
-
-msgid "Extra windows move to a later workspace"
-msgstr ""
-
-msgid "Maximum windows"
+msgid "A lone window stays centered and is not resized"
 msgstr ""
 
 msgid "Maximized windows in their own workspace"
 msgstr ""
 
-msgid "Also fullscreen ones. They go back when restored"
+msgid "Also fullscreen ones. They stay there when restored"
 msgstr ""
 
 msgid "Highlight the focused window"

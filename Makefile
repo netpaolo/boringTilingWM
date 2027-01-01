@@ -2,7 +2,7 @@ UUID = boringTilingWM@netpaolo.github.io
 DEST = $(HOME)/.local/share/gnome-shell/extensions/$(UUID)
 SCHEMA = schemas/org.gnome.shell.extensions.boring-tiling-wm.gschema.xml
 # files that `gnome-extensions pack` does not pick up on its own
-EXTRA = about.js wm.js tree.js snap.js icon.png LICENSE
+EXTRA = about.js wm.js highlight.js tree.js snap.js icon.png LICENSE
 FILES = metadata.json extension.js prefs.js stylesheet.css $(EXTRA) schemas locale
 
 .PHONY: install uninstall pack test locale po

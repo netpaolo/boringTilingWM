@@ -52,8 +52,10 @@ può dividere, la nuova va dove c'è posto. Se lo schermo è pieno resta libera,
 griglia, e si affianca da sola appena si libera spazio.
 
 Con il tiling attivo lo snap di GNOME (trascinamento ai bordi laterali e
-`Super+Sinistra/Destra`) è spento; trascinare sul bordo alto massimizza ancora. Disattivando il tiling o l'estensione torna com'era,
-e anche le finestre tornano alla posizione che avevano da libere.
+`Super+Sinistra/Destra`) è spento; trascinare sul bordo alto massimizza ancora. Disattivando il tiling o l'estensione torna com'era.
+
+L'estensione non ricorda le dimensioni delle finestre: una finestra che esce dalla griglia, o che
+è lì quando spegni il tiling, resta com'è, e da quel momento se ne occupa GNOME.
 
 ## Scorciatoie
 
@@ -123,33 +125,21 @@ nasconde.
 
 ### Centra la finestra singola
 
-Una finestra sola nel desktop resta al centro con la sua dimensione, e si può spostare
-e ridimensionare liberamente.
+Una finestra sola nel desktop resta al centro senza essere ridimensionata, e si può spostare
+e ridimensionare liberamente. Se era affiancata, tiene la dimensione che aveva nella griglia.
 
 ![Una sola finestra al centro dello schermo](screenshots/singola.png)
-
-### Limita le finestre per desktop
-
-Il massimo si può scegliere, di base è 5. Le finestre in più passano al primo desktop successivo che ha posto,
-creandolo se serve. Se quella spostata è la finestra attiva, la vista la segue.
-
-- Il conto è separato per ogni monitor ed esclude finestre flottanti, dialoghi e
-  finestre minimizzate.
-- Non vale sui monitor secondari se GNOME usa i desktop solo sul primario.
-- Con un numero fisso di desktop, se sono tutti pieni la finestra resta dov'è.
 
 ### Finestre massimizzate in un desktop proprio
 
 Attiva di base. Quando massimizzi una finestra o la metti a schermo intero, passa a un
-nuovo desktop subito dopo quello attuale. Quando la ripristini, torna al suo posto; se la
-chiudi, la vista torna al desktop da cui era partita.
+nuovo desktop subito dopo quello attuale. Quando la ripristini, resta lì.
 
 - Se apri, sposti o riapri da minimizzata una finestra dove ce n'è una massimizzata, quest'ultima smette di
   esserlo: resta nello stesso desktop e le due si affiancano. Succede anche con l'opzione
   spenta, ma non se la finestra che arriva è flottante. Una finestra a schermo intero si
   affianca solo quando ne esce.
 - Se sposti una finestra massimizzata, o la riapri da minimizzata, dove ce ne sono altre affiancate, si affianca a loro.
-- Se la sposti su un altro desktop o monitor, quando la ripristini resta lì.
 - Resta dov'è se è già sola sul suo monitor, o se si apre già massimizzata o a schermo
   intero.
 - Non vale sui monitor secondari se GNOME usa i desktop solo sul primario.
@@ -169,6 +159,7 @@ rimuove.
 |---|---|
 | `tree.js` | albero e geometria, senza dipendenze da GNOME |
 | `wm.js` | collega l'albero alle finestre |
+| `highlight.js` | bordo della finestra attiva e lampeggio dei comandi rifiutati |
 | `snap.js` | spegne e ripristina lo snap di GNOME |
 | `extension.js` | scorciatoie e pulsante nelle impostazioni rapide |
 | `prefs.js` | preferenze |

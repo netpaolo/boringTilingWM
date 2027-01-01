@@ -55,24 +55,13 @@ export default class BoringTilingPreferences extends ExtensionPreferences {
         general.add(gap);
         const single = new Adw.SwitchRow({
             title: _('Center a single window'),
-            subtitle: _('A lone window stays centered at its own size'),
+            subtitle: _('A lone window stays centered and is not resized'),
         });
         settings.bind('center-single', single, 'active', Gio.SettingsBindFlags.DEFAULT);
         general.add(single);
-        const overflow = new Adw.SwitchRow({
-            title: _('Limit windows per workspace'),
-            subtitle: _('Extra windows move to a later workspace'),
-        });
-        settings.bind('overflow', overflow, 'active', Gio.SettingsBindFlags.DEFAULT);
-        general.add(overflow);
-        const max = Adw.SpinRow.new_with_range(1, 20, 1);
-        max.title = _('Maximum windows');
-        settings.bind('max-windows', max, 'value', Gio.SettingsBindFlags.DEFAULT);
-        settings.bind('overflow', max, 'sensitive', Gio.SettingsBindFlags.GET);
-        general.add(max);
         const isolate = new Adw.SwitchRow({
             title: _('Maximized windows in their own workspace'),
-            subtitle: _('Also fullscreen ones. They go back when restored'),
+            subtitle: _('Also fullscreen ones. They stay there when restored'),
         });
         settings.bind('isolate-big', isolate, 'active', Gio.SettingsBindFlags.DEFAULT);
         general.add(isolate);

@@ -90,23 +90,14 @@ msgstr "Spazio tra le finestre"
 msgid "Center a single window"
 msgstr "Centra la finestra singola"
 
-msgid "A lone window stays centered at its own size"
-msgstr "Se è sola resta al centro, con la sua dimensione"
-
-msgid "Limit windows per workspace"
-msgstr "Limita le finestre per desktop"
-
-msgid "Extra windows move to a later workspace"
-msgstr "Quelle in più passano a un desktop successivo"
-
-msgid "Maximum windows"
-msgstr "Numero massimo di finestre"
+msgid "A lone window stays centered and is not resized"
+msgstr "Se è sola resta al centro, senza essere ridimensionata"
 
 msgid "Maximized windows in their own workspace"
 msgstr "Finestre massimizzate in un desktop proprio"
 
-msgid "Also fullscreen ones. They go back when restored"
-msgstr "Anche quelle a schermo intero. Ripristinate, tornano al loro posto"
+msgid "Also fullscreen ones. They stay there when restored"
+msgstr "Anche quelle a schermo intero. Ripristinate, restano lì"
 
 msgid "Highlight the focused window"
 msgstr "Evidenzia la finestra attiva"
