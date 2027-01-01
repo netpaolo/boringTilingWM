@@ -37,7 +37,7 @@ I testi seguono la lingua del sistema: italiano, o inglese per tutte le altre.
 
 Non tenerla attiva insieme a Forge o ad altre estensioni di tiling.
 
-Per rimuoverla, disattivala prima, così lo snap di GNOME torna com'era:
+Per rimuoverla, disattivala prima, così le impostazioni di GNOME tornano com'erano:
 
     gnome-extensions disable boringTilingWM@netpaolo.github.io
     gnome-extensions uninstall boringTilingWM@netpaolo.github.io
@@ -52,7 +52,9 @@ può dividere, la nuova va dove c'è posto. Se lo schermo è pieno resta libera,
 griglia, e si affianca da sola appena si libera spazio.
 
 Con il tiling attivo lo snap di GNOME (trascinamento ai bordi laterali e
-`Super+Sinistra/Destra`) è spento; trascinare sul bordo alto massimizza ancora. Disattivando il tiling o l'estensione torna com'era.
+`Super+Sinistra/Destra`) è spento; trascinare sul bordo alto massimizza ancora.
+È spenta anche la massimizzazione automatica delle nuove finestre grandi. Disattivando il
+tiling o l'estensione tutto torna com'era.
 
 L'estensione non ricorda le dimensioni delle finestre: una finestra che esce dalla griglia, o che
 è lì quando spegni il tiling, resta com'è, e da quel momento se ne occupa GNOME.
@@ -160,7 +162,7 @@ rimuove.
 | `tree.js` | albero e geometria, senza dipendenze da GNOME |
 | `wm.js` | collega l'albero alle finestre |
 | `highlight.js` | bordo della finestra attiva e lampeggio dei comandi rifiutati |
-| `snap.js` | spegne e ripristina lo snap di GNOME |
+| `snap.js` | spegne e ripristina lo snap e la massimizzazione automatica di GNOME |
 | `extension.js` | scorciatoie e pulsante nelle impostazioni rapide |
 | `prefs.js` | preferenze |
 | `about.js` | testi della finestra About |

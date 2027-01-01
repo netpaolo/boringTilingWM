@@ -5,11 +5,18 @@ import Gio from 'gi://Gio';
 import Meta from 'gi://Meta';
 
 const KEYS = ['toggle-tiled-left', 'toggle-tiled-right'];
+// Mutter setting -> our key recording that we turned it off
+const OVERRIDES = {
+    'edge-tiling': 'snap-disabled',
+    // a lone tile covers over 80% of the screen: an app reopening at that size would
+    // be maximized by Mutter, and visibly shrink when we tile it
+    'auto-maximize': 'auto-maximize-disabled',
+};
 
 /**
- * Turns GNOME's snapping off while tiling is on, then restores it.
- * `snap-disabled` records that we turned it off: disable() may not be called at
- * the end of the session, and without this note the user's choice would be lost.
+ * Turns GNOME's snapping and automatic maximization off while tiling is on, then
+ * restores them. The `*-disabled` keys record what we turned off: disable() may not be
+ * called at the end of the session, and without them the user's choice would be lost.
  */
 export class SnapBlocker {
     constructor(settings) {
@@ -32,20 +39,24 @@ export class SnapBlocker {
     }
 
     _block() {
-        if (this._mutter.get_boolean('edge-tiling')) {
-            this._settings.set_boolean('snap-disabled', true);
-            this._mutter.set_boolean('edge-tiling', false);
+        for (const [key, note] of Object.entries(OVERRIDES)) {
+            if (this._mutter.get_boolean(key)) {
+                this._settings.set_boolean(note, true);
+                this._mutter.set_boolean(key, false);
+            }
         }
         KEYS.forEach(key => Meta.keybindings_set_custom_handler(key, () => {}));
     }
 
     _restore() {
         KEYS.forEach(key => Meta.keybindings_set_custom_handler(key, null));
-        if (!this._settings.get_boolean('snap-disabled'))
-            return;
-        this._mutter.reset('edge-tiling');
-        if (!this._mutter.get_boolean('edge-tiling'))
-            this._mutter.set_boolean('edge-tiling', true);
-        this._settings.set_boolean('snap-disabled', false);
+        for (const [key, note] of Object.entries(OVERRIDES)) {
+            if (!this._settings.get_boolean(note))
+                continue;
+            this._mutter.reset(key);
+            if (!this._mutter.get_boolean(key))
+                this._mutter.set_boolean(key, true);
+            this._settings.set_boolean(note, false);
+        }
     }
 }

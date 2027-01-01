@@ -16,6 +16,8 @@
     <key name="border-width" type="i"><range min="0" max="16"/><default>6</default></key>
     <!-- internal use: GNOME's snapping was turned off by us -->
     <key name="snap-disabled" type="b"><default>false</default></key>
+    <!-- internal use: Mutter's automatic maximization was turned off by us -->
+    <key name="auto-maximize-disabled" type="b"><default>false</default></key>
     <key name="focus-left" type="as"><default><![CDATA[['<Control><Super>Left']]]></default></key>
     <key name="focus-right" type="as"><default><![CDATA[['<Control><Super>Right']]]></default></key>
     <key name="focus-up" type="as"><default><![CDATA[['<Control><Super>Up']]]></default></key>

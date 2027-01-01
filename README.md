@@ -37,7 +37,7 @@ The interface follows your system language: Italian, or English for all others.
 
 Do not run it alongside Forge or other tiling extensions.
 
-To remove it, disable it first, so that GNOME's window snapping is restored:
+To remove it, disable it first, so that GNOME's own window settings are restored:
 
     gnome-extensions disable boringTilingWM@netpaolo.github.io
     gnome-extensions uninstall boringTilingWM@netpaolo.github.io
@@ -52,7 +52,9 @@ the new one goes wherever else it fits. If the screen is full it stays free, abo
 grid, and tiles itself as soon as space opens up.
 
 While tiling is on, GNOME's snapping (dragging to the side edges and
-`Super+Left/Right`) is off; dragging to the top edge still maximizes. Turning off tiling or the extension restores it.
+`Super+Left/Right`) is off; dragging to the top edge still maximizes.
+GNOME's automatic maximization of large new windows is off too. Turning off tiling or the
+extension restores both.
 
 The extension does not remember window sizes: a window that leaves the grid, or that is there
 when tiling is turned off, stays as it is, and from then on GNOME handles it.
@@ -158,7 +160,7 @@ project folder, then log out and back in. `make uninstall` removes the extension
 | `tree.js` | tree and geometry, with no GNOME dependencies |
 | `wm.js` | connects the tree to the windows |
 | `highlight.js` | border around the focused window and refusal flash |
-| `snap.js` | turns GNOME's snapping off and restores it |
+| `snap.js` | turns GNOME's snapping and automatic maximization off and restores them |
 | `extension.js` | shortcuts and quick settings button |
 | `prefs.js` | preferences |
 | `about.js` | text of the About window |
