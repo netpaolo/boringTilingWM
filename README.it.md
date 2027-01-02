@@ -106,6 +106,9 @@ riavvio, restano fuori dalla griglia finché non ripremi `Super+T` su una di ess
 l'app dall'elenco nelle [preferenze](#preferenze).
 Su dialoghi e finestre a dimensione fissa vale solo per quella finestra.
 
+Le finestre sganciate hanno un [bordo](#bordo) di un altro colore. Se la finestra era l'unica
+affiancata sullo schermo, si riduce e va al centro.
+
 Dialoghi, finestre a dimensione fissa e finestre "sempre in primo piano" restano
 libere da sole.
 
@@ -135,7 +138,8 @@ Più in basso, nella stessa finestra, ci sono le scorciatoie.
 ### Bordo
 
 La finestra attiva è evidenziata da un bordo del colore principale di GNOME, che si può
-disattivare. Si può togliere anche solo alle flottanti. Lo spessore è regolabile: 0 lo
+disattivare. Quelle sganciate con `Super+T` hanno un colore a parte, arancione se non lo
+cambi. Il bordo si può togliere anche solo alle flottanti. Lo spessore è regolabile: 0 lo
 nasconde.
 
 ### Centra la finestra singola

@@ -7,6 +7,7 @@
 import Clutter from 'gi://Clutter';
 import Gio from 'gi://Gio';
 import GLib from 'gi://GLib';
+import St from 'gi://St';
 import * as Main from 'resource:///org/gnome/shell/ui/main.js';
 import {Extension} from 'resource:///org/gnome/shell/extensions/extension.js';
 
@@ -37,6 +38,11 @@ const state = () => windows().map(w => [
     w.title, w.get_workspace().index(), w.get_monitor(), ...rect(w), w.is_maximized(), w.fullscreen,
 ].join(' ')).sort();
 const stacking = () => global.display.sort_windows_by_stacking(windows()).map(w => w.title);
+const borderColor = () => {
+    const border = global.window_group.get_children().find(c => c.style_class === 'boring-tiling-focus');
+    const {red, green, blue} = border.get_theme_node().get_border_color(St.Side.TOP);
+    return [red, green, blue];
+};
 const workArea = monitor => {
     const {x, y, width, height} = Main.layoutManager.getWorkAreaForMonitor(monitor);
     return [x, y, width, height];
@@ -167,8 +173,29 @@ export default class TestExtension extends Extension {
     /** One monitor. */
     async single() {
         const gap = this._gap;
-        for (const title of ['a', 'b', 'c'])
-            await this._open(title);
+        await this._open('a');
+        const alone = state(), accent = borderColor();
+        const toggleFloat = () => this._shortcut(Clutter.KEY_Super_L, Clutter.KEY_t);
+        const [ax, ay, aw, ah] = workArea(0);
+        const [w, h] = [Math.round(aw * 0.6), Math.round(ah * 0.6)];
+        const reduced = [ax + Math.round((aw - w) / 2), ay + Math.round((ah - h) / 2), w, h];
+        this._tiling.set_string('detached-border-color', 'rgb(1,2,3)');
+        await toggleFloat();
+        is('a lone window shrinks when detached', rect(find('a')), reduced);
+        is('and its border changes color', borderColor(), [1, 2, 3]);
+        await toggleFloat();
+        is('tiled again, it goes back', [state(), borderColor()], [alone, accent]);
+        await this._do('a', 'maximize');
+        await toggleFloat();
+        is('a maximized one shrinks too', rect(find('a')), reduced);
+        await toggleFloat();
+
+        await this._open('b');
+        const pair = state();
+        await toggleFloat();
+        is('with others on the screen the size stays', state(), pair);
+        await toggleFloat();
+        await this._open('c');
         is('three windows are tiled', isTiled(0, ['a', 'b', 'c'], gap), true);
 
         const grid = state();

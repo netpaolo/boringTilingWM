@@ -11,6 +11,8 @@
       <summary>Apps kept out of the grid</summary>
     </key>
     <key name="floating-border" type="b"><default>true</default></key>
+    <!-- windows taken out of the grid by the user -->
+    <key name="detached-border-color" type="s"><default>'#d98a4b'</default></key>
     <key name="border-width" type="i"><range min="0" max="16"/><default>6</default></key>
     <!-- internal use: GNOME's snapping was turned off by us -->
     <key name="snap-disabled" type="b"><default>false</default></key>

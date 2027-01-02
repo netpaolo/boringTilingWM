@@ -10,10 +10,11 @@ const WINDOW_RADIUS = 12; // corner radius of GNOME windows
 
 /** Border around the focused window, and red flash on a window whose command was refused. */
 export class Highlight {
-    /** `isTiled(win)` tells whether a window is in the grid. */
-    constructor(settings, isTiled) {
+    /** `isTiled(win)`: is it in the grid? `isDetached(win)`: did the user take it out? */
+    constructor(settings, isTiled, isDetached) {
         this._settings = settings;
         this._isTiled = isTiled;
+        this._isDetached = isDetached;
         this._win = null;
         this._winIds = [];
         this._flashId = 0;
@@ -23,7 +24,7 @@ export class Highlight {
         this._flash = new St.Widget({style_class: 'boring-tiling-refused', visible: false});
         global.window_group.add_child(this._flash);
 
-        this._settingIds = ['border', 'floating-border', 'border-width'].map(
+        this._settingIds = ['border', 'floating-border', 'detached-border-color', 'border-width'].map(
             key => settings.connect(`changed::${key}`, () => this.update()));
         this._restackedId = global.display.connect('restacked', () => this.update());
     }
@@ -59,7 +60,9 @@ export class Highlight {
         this._border.visible = !!actor && width > 0 && this._isWanted(win);
         if (!this._border.visible)
             return;
-        const style = `border-width: ${width}px; border-radius: ${WINDOW_RADIUS + width}px;`;
+        let style = `border-width: ${width}px; border-radius: ${WINDOW_RADIUS + width}px;`;
+        if (this._isDetached(win))
+            style += ` border-color: ${this._settings.get_string('detached-border-color')};`;
         if (this._border.style !== style)
             this._border.style = style;
         const r = win.get_frame_rect();

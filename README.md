@@ -106,6 +106,9 @@ restart, stay out of the grid until you press `Super+T` again on one of them, or
 the app from the list in the [preferences](#preferences).
 On dialogs and fixed-size windows it only applies to that window.
 
+Detached windows have a [border](#border) of a different color. If the window was the only one
+tiled on its screen, it shrinks and moves to the center.
+
 Dialogs, fixed-size windows and "always on top" windows stay free on their own.
 
 ## Maximized and fullscreen windows
@@ -134,7 +137,8 @@ The shortcuts are further down in the same window.
 ### Border
 
 The focused window is highlighted with a border in GNOME's accent color, which you can
-turn off. Floating windows can go without it. The width is adjustable: 0 hides it.
+turn off. Windows detached with `Super+T` have a color of their own, orange unless you change
+it. Floating windows can go without the border. The width is adjustable: 0 hides it.
 
 ### Center a single window
 

@@ -69,6 +69,7 @@ export default class BoringTilingPreferences extends ExtensionPreferences {
         settings.bind('floating-border', floating, 'active', Gio.SettingsBindFlags.DEFAULT);
         settings.bind('border', floating, 'sensitive', Gio.SettingsBindFlags.GET);
         general.add(floating);
+        general.add(this._detachedColorRow(settings));
         const width = Adw.SpinRow.new_with_range(0, 16, 1);
         width.title = _('Border width');
         width.subtitle = _('0 hides it');
@@ -93,6 +94,35 @@ export default class BoringTilingPreferences extends ExtensionPreferences {
         page.add(keys);
         for (const [key, title] of Object.entries(SHORTCUTS))
             keys.add(this._shortcutRow(window, settings, key, _(title)));
+    }
+
+    _detachedColorRow(settings) {
+        const button = new Gtk.ColorDialogButton({
+            dialog: new Gtk.ColorDialog({with_alpha: false}),
+            valign: Gtk.Align.CENTER,
+        });
+        const row = new Adw.ActionRow({
+            title: _('Border color of detached windows'),
+            subtitle: _('Those of the apps taken out of the grid'),
+            activatable_widget: button,
+        });
+        row.add_suffix(button);
+        const update = () => {
+            const rgba = new Gdk.RGBA();
+            if (rgba.parse(settings.get_string('detached-border-color')) && !rgba.equal(button.rgba))
+                button.rgba = rgba;
+        };
+        update();
+        settings.connect('changed::detached-border-color', update);
+        button.connect('notify::rgba',
+            () => settings.set_string('detached-border-color', button.rgba.to_string()));
+        const sensitive = () => {
+            row.sensitive = settings.get_boolean('border') && settings.get_boolean('floating-border');
+        };
+        sensitive();
+        settings.connect('changed::border', sensitive);
+        settings.connect('changed::floating-border', sensitive);
+        return row;
     }
 
     /** Apps kept out of the grid, with a button to put them back. */

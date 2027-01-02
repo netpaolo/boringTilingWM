@@ -13,6 +13,7 @@ import {Tree, dropSide, swap} from './tree.js';
 
 const RESIZE_STEP = 60;
 const MAX_GROW = 2; // then accept that the app stays smaller than its slot
+const DETACHED_SIZE = 0.6; // of the work area, for a lone window taken out of the grid
 const SETTLE_MS = 500; // time given to apps to resize
 const POINTER_MS = 30; // how often the pointer is checked while dragging
 const DIRECTIONS = {
@@ -47,7 +48,10 @@ export class WindowManager {
         this._settleId = 0;
         this._order = 0;
 
-        this._highlight = new Highlight(settings, win => !!this._entries.get(win)?.leaf);
+        this._highlight = new Highlight(settings, win => !!this._entries.get(win)?.leaf, win => {
+            const entry = this._entries.get(win);
+            return !!entry && this._isDetachedByUser(win, entry);
+        });
         this._preview = new St.Widget({style_class: 'boring-tiling-preview', visible: false});
         Main.uiGroup.add_child(this._preview);
         this._refused = null; // window to flash at the next _sync()
@@ -165,11 +169,30 @@ export class WindowManager {
             const others = this._settings.get_strv('floating-apps').filter(id => id !== app);
             this._settings.set_strv('floating-apps', detach ? [...others, app] : others);
         }
+        // before _drop(), or a window left alone by this one would count too
+        const lone = detach ? [...this._entries].filter(([other, e]) =>
+            e.leaf && e.screen.tree.leaves().length === 1 && this._isDetached(other, e)) : [];
         if (entry.leaf) {
             this._drop(entry);
             win.raise();
         }
+        lone.forEach(([other, e]) => this._shrink(other, e));
         this._queueSync();
+    }
+
+    /** A lone window fills the screen: out of the grid it would look the same as before. */
+    _shrink(win, entry) {
+        if (win.fullscreen)
+            return;
+        if (win.get_maximize_flags())
+            win.unmaximize();
+        const area = win.get_work_area_current_monitor();
+        const r = win.get_frame_rect();
+        const min = this._minSize(win, entry);
+        const width = Math.min(r.width, Math.max(min[0], Math.round(area.width * DETACHED_SIZE)));
+        const height = Math.min(r.height, Math.max(min[1], Math.round(area.height * DETACHED_SIZE)));
+        win.move_resize_frame(true, area.x + Math.round((area.width - width) / 2),
+            area.y + Math.round((area.height - height) / 2), width, height);
     }
 
     // --- windows ---
@@ -320,6 +343,12 @@ export class WindowManager {
         return entry.floating ?? this._settings.get_strv('floating-apps').includes(this._appId(win));
     }
 
+    /** Like _isDetached(), but not for the dialogs of a detached app, which float on their own. */
+    _isDetachedByUser(win, entry) {
+        return this._isDetached(win, entry) &&
+            (entry.floating === true || !this._isSpecial(win, entry));
+    }
+
     /** Dialogs, fixed-size or always-on-top windows: they float on their own. */
     _isSpecial(win, entry) {
         const big = win.fullscreen || win.get_maximize_flags() !== 0;
@@ -333,8 +362,7 @@ export class WindowManager {
             return false;
         if (this._isUnderFullscreen(win))
             return false;
-        return entry.homeless || (this._isDetached(win, entry) &&
-            (entry.floating === true || !this._isSpecial(win, entry)));
+        return entry.homeless || this._isDetachedByUser(win, entry);
     }
 
     /** Is there a fullscreen window on the same screen? It must not be covered. */

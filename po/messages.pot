@@ -8,7 +8,7 @@ msgid ""
 msgstr ""
 "Project-Id-Version: boringTilingWM\n"
 "Report-Msgid-Bugs-To: \n"
-"POT-Creation-Date: 2026-12-31 11:09+0100\n"
+"POT-Creation-Date: 2027-01-01 22:57+0100\n"
 "PO-Revision-Date: YEAR-MO-DA HO:MI+ZONE\n"
 "Last-Translator: FULL NAME <EMAIL@ADDRESS>\n"
 "Language-Team: LANGUAGE <LL@li.org>\n"
@@ -122,6 +122,12 @@ msgstr ""
 
 msgid ""
 "Click to change them. If one does not respond, GNOME is already using it."
+msgstr ""
+
+msgid "Border color of detached windows"
+msgstr ""
+
+msgid "Those of the apps taken out of the grid"
 msgstr ""
 
 msgid "Floating apps"
